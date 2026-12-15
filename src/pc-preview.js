@@ -35,20 +35,19 @@ export function mountPCPreview(
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 0.8;
+  controls.autoRotate = false;
 
-  // Neutral lighting reveals the model's own materials and colors without adding parts or effects.
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8b9188, 3.2));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 4.0);
-  keyLight.position.set(4, 7, 6);
+  // Put the key light just above the camera so the visible side of the case reads clearly.
+  scene.add(new THREE.HemisphereLight(0xe5e8d8, 0x29251d, 2.2));
+  const keyLight = new THREE.DirectionalLight(0xfff3df, 4.8);
+  keyLight.position.set(-4, 6, 8);
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xffffff, 2.2);
-  fillLight.position.set(-5, 3, -4);
+  const fillLight = new THREE.DirectionalLight(0xd2ddc7, 1.65);
+  fillLight.position.set(5, 2, 6);
   scene.add(fillLight);
-  const frontLight = new THREE.DirectionalLight(0xffffff, 1.8);
-  frontLight.position.set(0, 1, 8);
-  scene.add(frontLight);
+  const rimLight = new THREE.DirectionalLight(0xe8a47a, 0.9);
+  rimLight.position.set(2, 4, -7);
+  scene.add(rimLight);
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -80,7 +79,7 @@ export function mountPCPreview(
       controls.target.set(0, 0, 0);
       camera.near = Math.max(radius / 100, 0.001);
       camera.far = radius * 100;
-      camera.position.set(radius * 1.65, radius * 1.05, radius * 2.1);
+      camera.position.set(-radius * 1.9, radius * 1.2, radius * 2.4);
       camera.lookAt(0, 0, 0);
       controls.minDistance = radius * 1.35;
       controls.maxDistance = radius * 8;

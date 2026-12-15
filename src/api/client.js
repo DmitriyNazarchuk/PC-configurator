@@ -25,7 +25,15 @@ export function fetchComponentOptions({ category, ids, query, signal }) {
     ids: ids.join(','),
     q: query,
   });
-  return requestJson(`/api/components?${params}`, { signal });
+  const timeoutSignal = AbortSignal.timeout(5000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+  return requestJson(`/api/components?${params}`, { signal: requestSignal }).catch((error) => {
+    if (signal?.aborted) throw error;
+    if (timeoutSignal.aborted) {
+      throw new ApiError('Could not load component options.', 408);
+    }
+    throw error;
+  });
 }
 
 export function requestBuildCheck(productIds, signal) {

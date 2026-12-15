@@ -14,6 +14,7 @@
       "wattage": 88,
       "tdp": 65,
       "socket": "AM5",
+      "fpsGamingFactor": 0.95,
       "badge": "VALUE PICK",
       "icon": "▦"
     },
@@ -27,6 +28,7 @@
       "wattage": 120,
       "tdp": 120,
       "socket": "AM5",
+      "fpsGamingFactor": 1.04,
       "badge": "GAMING PICK",
       "icon": "▦"
     },
@@ -40,6 +42,7 @@
       "wattage": 120,
       "tdp": 120,
       "socket": "AM5",
+      "fpsGamingFactor": 1.06,
       "icon": "▦"
     },
     {
@@ -52,6 +55,7 @@
       "wattage": 181,
       "tdp": 125,
       "socket": "LGA1700",
+      "fpsGamingFactor": 1.0,
       "icon": "▦"
     },
     {
@@ -64,6 +68,7 @@
       "wattage": 250,
       "tdp": 125,
       "socket": "LGA1851",
+      "fpsGamingFactor": 0.97,
       "icon": "▦"
     }
   ]

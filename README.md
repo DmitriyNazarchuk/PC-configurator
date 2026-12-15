@@ -2,7 +2,7 @@
 
 **[Open the live demo](https://pc-configurator-rust.vercel.app)**
 
-BuildLab is a browser-based PC configurator. Choose components, review compatibility warnings and estimated power use, preview the selected case in 3D, and share a build with a link.
+BuildLab is a browser-based PC configurator with a landing page and animated exploded PC illustration. Choose components, review compatibility warnings and estimated power use, preview the selected case in 3D, and share a build with a link.
 
 The project is built with React, Redux Toolkit, Vite, Three.js, and a small Node.js API. The same catalog and compatibility logic power the local server and the Vercel API functions.
 
@@ -16,6 +16,7 @@ The project is built with React, Redux Toolkit, Vite, Three.js, and a small Node
 - Keep the current selection in browser storage and share builds by URL.
 - Recalculate totals and compatibility on the server before returning a build.
 - Switch between dark and light themes, English and Slovenian, and EUR and USD.
+- Explore the landing page and start a fresh build from its primary call to action.
 
 ## Stack and structure
 

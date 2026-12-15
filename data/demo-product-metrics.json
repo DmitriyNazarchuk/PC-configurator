@@ -1,0 +1,165 @@
+{
+  "products": {
+    "gpu-rtx-5070": {
+      "rating": 4.6,
+      "buildCount": 241645
+    },
+    "psu-corsair-rm1000x": {
+      "rating": 4.7,
+      "buildCount": 61696
+    },
+    "gpu-rtx-4060-dual": {
+      "rating": 4.4,
+      "buildCount": 137823
+    },
+    "cpu-core-ultra-7-265k": {
+      "rating": 5.0,
+      "buildCount": 140339
+    },
+    "board-asus-tuf-z790-plus": {
+      "rating": 4.8,
+      "buildCount": 250357
+    },
+    "cooler-thermalright-pa120": {
+      "rating": 5.0,
+      "buildCount": 158469
+    },
+    "gpu-rx-9070-xt": {
+      "rating": 4.7,
+      "buildCount": 125576
+    },
+    "cpu-ryzen-7-7800x3d": {
+      "rating": 4.9,
+      "buildCount": 25388
+    },
+    "psu-bequiet-darkpower-1200": {
+      "rating": 4.3,
+      "buildCount": 92482
+    },
+    "cooler-arctic-lf-iii-240": {
+      "rating": 4.7,
+      "buildCount": 236576
+    },
+    "case-lian-li-o11-style": {
+      "rating": 4.2,
+      "buildCount": 111961
+    },
+    "case-panoramic-gaming": {
+      "rating": 4.7,
+      "buildCount": 8736
+    },
+    "ram-teamgroup-tforce-rgb-32": {
+      "rating": 4.8,
+      "buildCount": 193157
+    },
+    "board-asus-tuf-z890-plus": {
+      "rating": 4.3,
+      "buildCount": 221932
+    },
+    "ssd-crucial-t500-2tb": {
+      "rating": 4.7,
+      "buildCount": 147756
+    },
+    "case-cabinet-mid-tower": {
+      "rating": 4.9,
+      "buildCount": 161538
+    },
+    "gpu-rtx-4070-super": {
+      "rating": 4.5,
+      "buildCount": 44134
+    },
+    "psu-bequiet-purepower-750": {
+      "rating": 4.9,
+      "buildCount": 112198
+    },
+    "ram-gskill-flare-32-6000": {
+      "rating": 4.5,
+      "buildCount": 25144
+    },
+    "ssd-samsung-990-evo-1tb": {
+      "rating": 4.2,
+      "buildCount": 102871
+    },
+    "board-msi-z790-tomahawk": {
+      "rating": 4.9,
+      "buildCount": 25508
+    },
+    "cpu-core-i5-14600k": {
+      "rating": 4.7,
+      "buildCount": 229856
+    },
+    "ssd-kingston-nv3-1tb": {
+      "rating": 4.7,
+      "buildCount": 248616
+    },
+    "ram-corsair-vengeance-64-6000": {
+      "rating": 4.2,
+      "buildCount": 239491
+    },
+    "cooler-noctua-nhd15": {
+      "rating": 4.8,
+      "buildCount": 86097
+    },
+    "board-asus-tuf-b650m-plus": {
+      "rating": 4.5,
+      "buildCount": 135094
+    },
+    "cooler-arctic-lf-iii-360": {
+      "rating": 5.0,
+      "buildCount": 237599
+    },
+    "ram-gskill-trident-96-6000": {
+      "rating": 4.3,
+      "buildCount": 121682
+    },
+    "gpu-rtx-5080": {
+      "rating": 4.7,
+      "buildCount": 241676
+    },
+    "ssd-samsung-990-pro-4tb": {
+      "rating": 4.8,
+      "buildCount": 100697
+    },
+    "cpu-ryzen-5-7600": {
+      "rating": 4.5,
+      "buildCount": 36474
+    },
+    "cooler-deepcool-ak620": {
+      "rating": 4.7,
+      "buildCount": 190946
+    },
+    "cpu-ryzen-7-9800x3d": {
+      "rating": 4.6,
+      "buildCount": 27425
+    },
+    "case-basic-mesh": {
+      "rating": 4.2,
+      "buildCount": 13141
+    },
+    "ssd-wd-sn850x-2tb": {
+      "rating": 4.2,
+      "buildCount": 163641
+    },
+    "psu-corsair-rm650e": {
+      "rating": 4.6,
+      "buildCount": 10865
+    },
+    "ram-kingston-fury-32-6000": {
+      "rating": 4.5,
+      "buildCount": 7194
+    },
+    "case-showcase-tower": {
+      "rating": 4.3,
+      "buildCount": 243882
+    },
+    "board-msi-b650-tomahawk": {
+      "rating": 4.7,
+      "buildCount": 233286
+    },
+    "psu-msi-mag-850gl": {
+      "rating": 5.0,
+      "buildCount": 274199
+    }
+  },
+  "note": "Demo-only sample metrics for the local catalog; not marketplace or customer analytics."
+}

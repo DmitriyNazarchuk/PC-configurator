@@ -99,6 +99,7 @@ const builderSlice = createSlice({
   initialState: {
     items: [],
     selected: { ...emptySelection },
+    activeCategory: 'case',
     modal: null,
     searchQuery: '',
     sortOrder: 'recommended',
@@ -118,6 +119,7 @@ const builderSlice = createSlice({
     setPart(state, action) {
       const { category, id } = action.payload;
       state.selected[category] = id;
+      state.activeCategory = category;
       state.modal = null;
       state.slotOptions = null;
       state.slotLoading = false;
@@ -132,6 +134,14 @@ const builderSlice = createSlice({
       state.slotError = '';
       state.searchQuery = '';
     },
+    setActiveCategory(state, action) {
+      state.activeCategory = action.payload;
+      state.modal = null;
+      state.slotOptions = null;
+      state.slotLoading = Boolean(action.payload);
+      state.slotError = '';
+      state.searchQuery = '';
+    },
     setSearchQuery(state, action) {
       state.searchQuery = action.payload;
     },
@@ -140,6 +150,7 @@ const builderSlice = createSlice({
     },
     resetBuild(state) {
       state.selected = { ...emptySelection };
+      state.activeCategory = 'case';
       state.modal = null;
       state.slotOptions = null;
       state.slotLoading = false;

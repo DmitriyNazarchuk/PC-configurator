@@ -472,6 +472,108 @@ select {
   text-decoration: underline;
 }
 
+.fps-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0 16px 12px;
+  padding: 12px 14px 10px;
+  border: 1px solid #39423b;
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, #0b0e0df2 0%, #0b0e0dcf 48%, #0b0e0d9c 100%),
+    url('/media/cyberpunk-fps.png') 58% 42% / cover no-repeat;
+  color: #e9eee7;
+}
+.fps-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fps-game-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: none;
+  color: #f3d84d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .07em;
+}
+.fps-game-mark b {
+  margin-top: 3px;
+  color: #28d9e8;
+  font-size: 17px;
+  letter-spacing: -.08em;
+}
+.fps-card-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+.fps-card-label strong {
+  color: inherit;
+  font-size: 13px;
+}
+.fps-card-label small {
+  color: #a7b2aa;
+  font-size: 11px;
+}
+.fps-chip {
+  padding: 5px 7px;
+  border: 1px solid #27d9e850;
+  border-radius: 4px;
+  color: #6de8ee;
+  font: 700 10px 'JetBrains Mono', monospace;
+  letter-spacing: .08em;
+}
+.fps-range {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 9px 0 6px;
+  color: #f5dc57;
+  font: 700 31px/1 'JetBrains Mono', monospace;
+  letter-spacing: -.08em;
+}
+.fps-range small {
+  color: #d7e2d9;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.fps-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fps-settings span {
+  padding: 4px 6px;
+  border: 1px solid #ffffff17;
+  border-radius: 4px;
+  color: #c1cbc3;
+  font: 10px 'JetBrains Mono', monospace;
+}
+.fps-note,
+.fps-placeholder {
+  margin: 7px 0 0;
+  color: #909b93;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.fps-placeholder {
+  font-size: 12px;
+}
+.fps-card.is-placeholder .fps-placeholder {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  margin-top: 9px;
+  padding-left: 1px;
+}
+
 .preview {
   height: 300px;
   overflow: hidden;

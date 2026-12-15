@@ -13,6 +13,14 @@
       "price": 289,
       "wattage": 115,
       "length": 227,
+      "fpsEstimates": {
+        "cyberpunk2077": {
+          "min": 50,
+          "max": 62,
+          "resolution": "1440p",
+          "preset": "Ultra"
+        }
+      },
       "badge": "COMPACT",
       "icon": "▰"
     },
@@ -25,6 +33,14 @@
       "price": 579,
       "wattage": 220,
       "length": 242,
+      "fpsEstimates": {
+        "cyberpunk2077": {
+          "min": 95,
+          "max": 116,
+          "resolution": "1440p",
+          "preset": "Ultra"
+        }
+      },
       "badge": "POPULAR",
       "icon": "▰"
     },
@@ -37,6 +53,14 @@
       "price": 629,
       "wattage": 250,
       "length": 327,
+      "fpsEstimates": {
+        "cyberpunk2077": {
+          "min": 113,
+          "max": 138,
+          "resolution": "1440p",
+          "preset": "Ultra"
+        }
+      },
       "icon": "▰"
     },
     {
@@ -48,6 +72,14 @@
       "price": 1099,
       "wattage": 360,
       "length": 360,
+      "fpsEstimates": {
+        "cyberpunk2077": {
+          "min": 152,
+          "max": 186,
+          "resolution": "1440p",
+          "preset": "Ultra"
+        }
+      },
       "badge": "HIGH END",
       "icon": "▰"
     },
@@ -60,6 +92,14 @@
       "price": 679,
       "wattage": 304,
       "length": 320,
+      "fpsEstimates": {
+        "cyberpunk2077": {
+          "min": 127,
+          "max": 155,
+          "resolution": "1440p",
+          "preset": "Ultra"
+        }
+      },
       "icon": "▰"
     }
   ]

@@ -1,127 +1,52 @@
 import React, { useEffect, useRef } from 'react';
-import { formatMoney, POWER_BAR_MAX_WATTS } from '../constants.js';
+import { COMPONENTS, formatMoney, POWER_BAR_MAX_WATTS } from '../constants.js';
 import { translateMessage } from '../i18n.js';
+import { getCyberpunkEstimate } from '../fpsEstimates.js';
+import demoProductMetrics from '../../data/demo-product-metrics.json';
 import PartIcon from './PartIcon.jsx';
-
-function getSafeBuyUrl(value) {
-  if (typeof value !== 'string') return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-export function ComponentSlot({
-  category,
-  label,
-  product,
-  locked,
-  incompatible,
-  buyUrl,
-  currency,
-  language,
-  t,
-  onOpen,
-}) {
-  const isRequiredCase = category === 'case' && !product;
-  const slotClassName = [
-    'slot',
-    isRequiredCase && 'required-case',
-    locked && 'locked',
-    incompatible && 'incompatible',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  return (
-    <div className={slotClassName}>
-      <div className="label">
-        <PartIcon name={category} />
-        <span>{label}</span>
-        {isRequiredCase && <span className="required-tag">{t('requiredFirst')}</span>}
-        {locked && <span className="lock-tag">{t('locked')}</span>}
-      </div>
-      <div className={`part ${product ? '' : 'empty'}`}>
-        <span className="glyph">
-          <PartIcon name={product ? category : 'add'} />
-        </span>
-        <div className="part-copy">
-          <div className="name">{product?.name || t('chooseComponent')}</div>
-          <div className="spec">
-            {product?.specs ||
-              (locked ? t('caseUnlockHint') : t('browseParts'))}
-          </div>
-        </div>
-        {product && (
-          <span className="price">{formatMoney(product.price, currency, language)}</span>
-        )}
-        {product && buyUrl && (
-          <a className="shop-link" href={buyUrl} target="_blank" rel="noreferrer">
-            {t('shop')}
-          </a>
-        )}
-        <button
-          type="button"
-          disabled={locked}
-          title={locked ? t('selectCaseFirst') : undefined}
-          onClick={() => onOpen(category)}
-        >
-          {product ? t('change') : isRequiredCase ? t('chooseCase') : t('select')}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export function ComponentList({
   categories,
   selectedParts,
   invalidSlots,
   hasCase,
-  checkedParts,
-  currency,
-  language,
+  activeCategory,
   t,
   onOpen,
 }) {
   return (
     <section className="panel component-panel" aria-labelledby="components-heading">
-      <div className="head">
-        <span id="components-heading">{t('components')}</span>
-        <small>{t('selectedCount', { selected: selectedParts.length, max: categories.length })}</small>
-      </div>
-      <div className={`build-step ${hasCase ? 'complete' : 'start'}`}>
-        <span className="step-number">{hasCase ? '✓' : '01'}</span>
+      <div className="component-panel-head">
         <div>
-          <b>{hasCase ? t('caseSelected') : t('startWithCase')}</b>
-          <small>
-            {hasCase ? t('caseSelectedHint') : t('startWithCaseHint')}
-          </small>
+          <span className="panel-kicker">01 / {t('components')}</span>
+          <h2 id="components-heading">{t('buildParts')}</h2>
         </div>
-        <span className="step-state">{hasCase ? t('ready') : t('required')}</span>
+        <span className="component-count">{selectedParts.length}<i> / {categories.length}</i></span>
       </div>
-      <div className="component-slots">
+      <p className="component-panel-hint">
+        {hasCase ? t('caseSelectedHint') : t('startWithCaseHint')}
+      </p>
+      <div className="component-list">
         {categories.map(({ id, label }) => {
           const product = selectedParts.find((item) => item.category === id);
-          const checkedPart = checkedParts.find(
-            (item) => String(item.productId) === String(product?.id),
-          );
+          const locked = id !== 'case' && !hasCase;
           return (
-            <ComponentSlot
-              key={id}
-              category={id}
-              label={label}
-              product={product}
-              locked={id !== 'case' && !hasCase}
-              incompatible={invalidSlots.has(id)}
-              buyUrl={getSafeBuyUrl(checkedPart?.buyUrl)}
-              currency={currency}
-              language={language}
-              t={t}
-              onOpen={onOpen}
-            />
+            <div className="component-entry-wrap" key={id}>
+              <button
+                type="button"
+                className={`component-entry ${product ? 'is-selected' : ''} ${activeCategory === id ? 'is-active' : ''} ${invalidSlots.has(id) ? 'is-incompatible' : ''} ${locked ? 'is-locked' : ''}`}
+                disabled={locked}
+                onClick={() => onOpen(id)}
+                aria-current={activeCategory === id ? 'true' : undefined}
+              >
+                <span className="component-entry-icon"><PartIcon name={id} /></span>
+                <span className="component-entry-copy">
+                  <span className="component-entry-label">{label}</span>
+                  <strong>{product?.name || (locked ? t('locked') : t('chooseComponent'))}</strong>
+                </span>
+                <span className={`component-entry-state ${invalidSlots.has(id) ? 'is-warning' : ''}`} aria-hidden="true">{invalidSlots.has(id) ? '⚠' : product ? '●' : '＋'}</span>
+              </button>
+            </div>
           );
         })}
       </div>
@@ -129,9 +54,39 @@ export function ComponentList({
   );
 }
 
+export function PCPreviewStage({ canvasRef, preview, selectedCase, t }) {
+  return (
+    <section className="panel preview-panel" aria-label={t('canvasLabel')}>
+      <div className="preview-toolbar">
+        <div className="preview-model-label">
+          <span className={`model-status ${preview.status === 'ready' ? 'is-ready' : ''}`} />
+          <div>
+            <small>{t('livePreview')}</small>
+            <strong>{selectedCase?.name || t('chooseCase')}</strong>
+          </div>
+        </div>
+      </div>
+      <div className={`preview ${preview.status === 'ready' ? 'is-ready' : ''}`}>
+        <div className="preview-ambient" />
+        <canvas id="pc-preview-canvas" ref={canvasRef} aria-label={t('canvasLabel')} />
+        {preview.status !== 'ready' && (
+          <div
+            className={`preview-loading ${preview.status === 'loading' ? 'is-loading' : ''}`}
+            role="status"
+            aria-live="polite"
+          >
+            {preview.messageKey ? t(preview.messageKey, preview.messageParams) : ''}
+          </div>
+        )}
+      </div>
+      <div className="preview-footer">
+        <span><i /> {selectedCase?.previewable === false ? t('previewNoModel') : t('pcCaseModel')}</span>
+      </div>
+    </section>
+  );
+}
+
 export function BuildSummary({
-  canvasRef,
-  preview,
   selectedParts,
   total,
   setupFee,
@@ -158,25 +113,51 @@ export function BuildSummary({
         : hasIssues
           ? issues[0] || t('compatibilityProblem')
           : t('compatibleBuild');
+  const isComplete = selectedParts.length === COMPONENTS.length;
+  const fpsEstimate = getCyberpunkEstimate(selectedParts);
+  const showFpsEstimate = isComplete && !hasIssues && Boolean(compatibility?.compatible && fpsEstimate);
+  const fpsPlaceholder = !isComplete
+    ? t('fpsChooseAll')
+    : hasIssues
+      ? t('fpsResolveCompatibility')
+      : !compatibility
+        ? t('checkingCompatibility')
+        : t('fpsUnavailable');
 
   return (
     <aside className={`panel summary ${hasIssues ? 'incompatible' : ''}`}>
       <div className="head">
-        <span>{t('yourBuild')}</span>
-        <small>{t('livePreview')}</small>
+        <span>{t('buildSummary')}</span>
+        <small>{t('selectedCount', { selected: selectedParts.length, max: COMPONENTS.length })}</small>
       </div>
-      <div className="preview">
-        <canvas id="pc-preview-canvas" ref={canvasRef} aria-label={t('canvasLabel')} />
-        {preview.status !== 'ready' && (
-          <div
-            className={`preview-loading ${preview.status === 'loading' ? 'is-loading' : ''}`}
-            role="status"
-            aria-live="polite"
-          >
-            {preview.messageKey ? t(preview.messageKey, preview.messageParams) : ''}
+      <section className={`fps-card ${showFpsEstimate ? 'has-estimate' : 'is-placeholder'}`} aria-live="polite">
+        <div className="fps-card-header">
+          <div className="fps-game-mark" aria-label={t('cyberpunk2077')}>
+            <span>CYBERPUNK</span><b>2077</b>
           </div>
+          <div className="fps-card-label">
+            <strong>{t('fpsEstimateTitle')}</strong>
+            <small>{t('cyberpunk2077')}</small>
+          </div>
+          <span className="fps-chip">FPS</span>
+        </div>
+        {showFpsEstimate ? (
+          <>
+            <div className="fps-range">
+              <span>{fpsEstimate.min}–{fpsEstimate.max}</span>
+              <small>FPS</small>
+            </div>
+            <div className="fps-settings">
+              <span>{fpsEstimate.resolution}</span>
+              <span>{fpsEstimate.preset}</span>
+              <span>{t('fpsRayTracingOff')}</span>
+            </div>
+            <p className="fps-note">{t('fpsDisclaimer')}</p>
+          </>
+        ) : (
+          <p className="fps-placeholder">{fpsPlaceholder}</p>
         )}
-      </div>
+      </section>
       <div className={`status ${hasIssues ? 'warn' : ''}`} role="status" aria-live="polite">
         {hasIssues ? '⚠　' : compatibility ? '✓　' : '◌　'}
         {statusText}
@@ -211,6 +192,7 @@ export function BuildSummary({
 export function ComponentPicker({
   category,
   options,
+  currentProduct,
   loading,
   query,
   sortOrder,
@@ -328,23 +310,40 @@ export function ComponentPicker({
             {error}
           </p>
         )}
+        <div className="option-table-head" aria-hidden="true">
+          <span />
+          <span>{t('productName')}</span>
+          <span>{t('buildCountLabel')}</span>
+          <span>{t('ratingLabel')}</span>
+          <span>{t('priceLabel')}</span>
+        </div>
         <div className="options" aria-busy={loading}>
           {loading ? (
             <p className="loading" role="status">
               {t('loadingOptions')}
             </p>
           ) : options.length ? (
-            options.map((product) => (
-              <button
-                key={product.id}
-                type="button"
-                className={`option ${
-                  product.optionCompatibility?.compatible === false ? 'option-incompatible' : ''
-                }`}
-                onClick={() => onChoose(product.id)}
-              >
-                <span className="glyph">
+            options.map((product) => {
+              const metrics = demoProductMetrics.products[product.id] || {};
+              const rating = Number(product.rating ?? metrics.rating);
+              const buildCount = Number(product.buildCount ?? metrics.buildCount);
+              const ratingText = Number.isFinite(rating) ? rating.toFixed(1) : '—';
+              const buildCountText = Number.isFinite(buildCount)
+                ? new Intl.NumberFormat(language === 'sl' ? 'sl-SI' : 'en-GB').format(buildCount)
+                : '—';
+
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  className={`option ${String(product.id) === String(currentProduct?.id) ? 'option-selected' : ''} ${
+                    product.optionCompatibility?.compatible === false ? 'option-incompatible' : ''
+                  }`}
+                  onClick={() => onChoose(product.id)}
+                >
+                <span className="option-art">
                   <PartIcon name={product.category} />
+                  <small>{product.brand}</small>
                 </span>
                 <span className="optcopy">
                   <span className="optname">
@@ -352,6 +351,10 @@ export function ComponentPicker({
                     {product.badge && <small>{product.badge}</small>}
                   </span>
                   <span className="optspec">{product.specs}</span>
+                  <span className="option-inline-meta">
+                    <span><i aria-hidden="true">★</i> {ratingText}</span>
+                    <span>{buildCountText} {t('buildCountShort')}</span>
+                  </span>
                   {product.optionCompatibility?.compatible === false && (
                     <span
                       className="option-compatibility is-incompatible"
@@ -364,12 +367,28 @@ export function ComponentPicker({
                       })}
                     </span>
                   )}
+                  {currentProduct && (
+                    <span className={`option-delta ${product.price > currentProduct.price ? 'is-higher' : product.price < currentProduct.price ? 'is-lower' : ''}`}>
+                      {product.price === currentProduct.price
+                        ? t('samePrice')
+                        : `${product.price > currentProduct.price ? '+' : '−'}${formatMoney(Math.abs(product.price - currentProduct.price), currency, language)} ${t('priceDifference')}`}
+                    </span>
+                  )}
                 </span>
-                <span className="optprice">
-                  {formatMoney(product.price, currency, language)}
+                <span className="option-build-count">
+                  <b>{buildCountText}</b>
+                  <small>{t('buildCountShort')}</small>
                 </span>
-              </button>
-            ))
+                <span className="option-rating">
+                  <i aria-hidden="true">★</i> {ratingText}
+                </span>
+                <span className="option-price-block">
+                  <b className="optprice">{formatMoney(product.price, currency, language)}</b>
+                  <small>{t('fromCatalog')}</small>
+                </span>
+                </button>
+              );
+            })
           ) : (
             <p className="loading">{t('noMatchingParts')}</p>
           )}

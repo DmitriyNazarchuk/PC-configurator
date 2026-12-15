@@ -14,6 +14,7 @@
       "wattage": 10,
       "capacity": 32,
       "memoryType": "DDR5",
+      "fpsGamingFactor": 0.98,
       "icon": "▥"
     },
     {
@@ -26,6 +27,7 @@
       "wattage": 10,
       "capacity": 32,
       "memoryType": "DDR5",
+      "fpsGamingFactor": 1.0,
       "badge": "VALUE PICK",
       "icon": "▥"
     },
@@ -39,6 +41,7 @@
       "wattage": 14,
       "capacity": 64,
       "memoryType": "DDR5",
+      "fpsGamingFactor": 1.01,
       "icon": "▥"
     },
     {
@@ -51,6 +54,7 @@
       "wattage": 12,
       "capacity": 32,
       "memoryType": "DDR5",
+      "fpsGamingFactor": 1.01,
       "icon": "▥"
     },
     {
@@ -63,6 +67,7 @@
       "wattage": 16,
       "capacity": 96,
       "memoryType": "DDR5",
+      "fpsGamingFactor": 1.01,
       "icon": "▥"
     }
   ]

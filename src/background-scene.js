@@ -17,16 +17,17 @@ export function mountBackgroundScene() {
   canvas.setAttribute('aria-hidden', 'true');
   document.body.prepend(canvas);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  renderer.setSize(viewportWidth, window.innerHeight);
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 80);
+  const camera = new THREE.PerspectiveCamera(48, viewportWidth / window.innerHeight, 0.1, 80);
   camera.position.set(0, 0, 13);
   const field = new THREE.Group();
   scene.add(field);
 
-  const count = window.innerWidth < 700 ? 56 : 108;
+  const count = window.innerWidth < 700 ? 58 : 104;
   const positions = new Float32Array(count * 3);
   const nodes = [];
   for (let i = 0; i < count; i++) {
@@ -43,10 +44,10 @@ export function mountBackgroundScene() {
   const points = new THREE.Points(
     pointGeometry,
     new THREE.PointsMaterial({
-      color: 0xa8ce73,
-      size: 0.07,
+      color: 0xb5d575,
+      size: 0.072,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.78,
       depthWrite: false,
     }),
   );
@@ -63,46 +64,21 @@ export function mountBackgroundScene() {
   const linkLines = new THREE.LineSegments(
     linkGeometry,
     new THREE.LineBasicMaterial({
-      color: 0x789565,
+      color: 0x77836a,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.3,
       depthWrite: false,
     }),
   );
   field.add(linkLines);
 
-  const accents = [];
-  for (const [x, y, scale] of [
-    [-9, 2.7, 1.5],
-    [8.5, -2.4, 1.15],
-    [1.5, 4.3, 0.72],
-  ]) {
-    const mesh = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1, 1),
-      new THREE.MeshBasicMaterial({
-        color: 0xa2c879,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.22,
-        depthWrite: false,
-      }),
-    );
-    mesh.position.set(x, y, -2.5);
-    mesh.scale.setScalar(scale);
-    field.add(mesh);
-    accents.push(mesh);
-  }
-
   const applyTheme = () => {
     const light = document.documentElement.dataset.theme === 'light';
-    points.material.color.set(light ? 0x456a3d : 0xa8ce73);
-    points.material.opacity = light ? 0.9 : 0.82;
-    linkLines.material.color.set(light ? 0x3c6035 : 0x789565);
-    linkLines.material.opacity = light ? 0.55 : 0.36;
-    accents.forEach((accent) => {
-      accent.material.color.set(light ? 0x557c45 : 0xa2c879);
-      accent.material.opacity = light ? 0.3 : 0.22;
-    });
+    points.material.color.set(light ? 0x777168 : 0xb5d575);
+    points.material.size = light ? 0.078 : 0.072;
+    points.material.opacity = light ? 0.9 : 0.78;
+    linkLines.material.color.set(light ? 0xaaa39a : 0x77836a);
+    linkLines.material.opacity = light ? 0.48 : 0.3;
   };
   const themeObserver = new MutationObserver(applyTheme);
   themeObserver.observe(document.documentElement, {
@@ -122,9 +98,10 @@ export function mountBackgroundScene() {
     aimY = (event.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.12;
   };
   const onResize = () => {
-    camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+    const width = document.documentElement.clientWidth || window.innerWidth;
+    camera.aspect = width / Math.max(window.innerHeight, 1);
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(width, window.innerHeight);
   };
   const animate = (time) => {
     frame = requestAnimationFrame(animate);
@@ -134,10 +111,6 @@ export function mountBackgroundScene() {
     pointerY += (aimY - pointerY) * 0.035;
     field.rotation.y = pointerX + time * 0.000045;
     field.rotation.x = pointerY;
-    accents[0].rotation.y += 0.0024;
-    accents[1].rotation.x += 0.0019;
-    accents[2].rotation.y -= 0.0017;
-    accents[1].scale.setScalar(1.15 + Math.sin(time * 0.0011) * 0.035);
     renderer.render(scene, camera);
   };
   window.addEventListener('pointermove', onPointer, { passive: true });

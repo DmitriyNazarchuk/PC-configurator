@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import {
   COMPONENTS,
-  FX_RATES_AS_OF,
   SETUP_FEE_GBP,
 } from './constants.js';
-import { ComponentList, BuildSummary, ComponentPicker } from './components/BuilderComponents.jsx';
+import {
+  ComponentList,
+  BuildSummary,
+  ComponentPicker,
+  PCPreviewStage,
+} from './components/BuilderComponents.jsx';
 import { builderActions, createSharedBuild, loadCatalog } from './store/builderStore.js';
-import { useBackgroundScene } from './hooks/useBackgroundScene.js';
 import { useBuildCheck } from './hooks/useBuildCheck.js';
 import { useCasePreview } from './hooks/useCasePreview.js';
 import { usePersistedBuild } from './hooks/usePersistedBuild.js';
@@ -49,7 +52,6 @@ export default function BuilderApp() {
     [t],
   );
 
-  useBackgroundScene();
   usePersistedBuild(state);
   useBuildCheck({ selected: state.selected, loading: state.loading });
   useSlotOptions({
@@ -92,8 +94,10 @@ export default function BuilderApp() {
   const recommendedPsu = state.check?.power?.recommended ?? null;
 
   const availableOptions = useMemo(() => {
-    const source =
-      state.slotOptions ?? state.items.filter((product) => product.category === state.modal);
+    const category = state.modal || state.activeCategory;
+    const source = state.slotError
+      ? state.items.filter((product) => product.category === category)
+      : state.slotOptions || [];
     const search = state.searchQuery.trim().toLowerCase();
     return source
       .filter(
@@ -107,7 +111,7 @@ export default function BuilderApp() {
         if (state.sortOrder === 'price-desc') return right.price - left.price;
         return 0;
       });
-  }, [state.items, state.modal, state.searchQuery, state.slotOptions, state.sortOrder]);
+  }, [state.activeCategory, state.items, state.modal, state.searchQuery, state.slotError, state.slotOptions, state.sortOrder]);
 
   const showToast = useCallback((message) => {
     window.clearTimeout(toastTimeoutRef.current);
@@ -135,10 +139,11 @@ export default function BuilderApp() {
 
   const choosePart = useCallback(
     (id) => {
-      if (!state.modal) return;
-      dispatch(builderActions.setPart({ category: state.modal, id: String(id) }));
+      const category = state.modal || state.activeCategory;
+      if (!category) return;
+      dispatch(builderActions.setPart({ category, id: String(id) }));
     },
-    [dispatch, state.modal],
+    [dispatch, state.activeCategory, state.modal],
   );
 
   const shareBuild = useCallback(async () => {
@@ -164,7 +169,6 @@ export default function BuilderApp() {
   }, [dispatch, language, productsById, showToast, state.selected, t]);
 
   const modalCategory = categories.find(({ id }) => id === state.modal);
-  const checkedParts = state.check?.parts || [];
 
   return (
     <div className="app">
@@ -179,7 +183,6 @@ export default function BuilderApp() {
           <span className="brand-word">
             build<span>lab</span>
           </span>
-          <small>{t('pcBuilder')}</small>
         </a>
         <div className="top-right">
           <div className="preference-controls">
@@ -213,19 +216,16 @@ export default function BuilderApp() {
               onChange={() => updatePreference('currency', currency === 'EUR' ? 'USD' : 'EUR')}
             />
           </div>
-          <div className="catalog-source">
-            <span aria-hidden="true">●</span> {translateMessage(state.source, language)} · {currency}
-          </div>
         </div>
       </header>
 
-      <section className="hero">
-        <div>
+      <section className="builder-titlebar">
+        <div className="builder-title-copy">
           <div className="tag">{t('heroTag')}</div>
           <h1>{t('heroTitle')}</h1>
           <p>{t('heroDescription')}</p>
         </div>
-        <div className="actions">
+        <div className="builder-title-actions">
           <button
             type="button"
             className="btn"
@@ -239,8 +239,8 @@ export default function BuilderApp() {
         </div>
       </section>
 
-      <main className="layout">
-        <div>
+      <main className="builder-workspace">
+        <div className="builder-sidebar">
           {state.error && (
             <p className="error-banner" role="alert">
               {translateMessage(state.error, language)}
@@ -261,18 +261,21 @@ export default function BuilderApp() {
               selectedParts={selectedParts}
               invalidSlots={invalidSlots}
               hasCase={Boolean(selectedCase)}
-              checkedParts={checkedParts}
-              currency={currency}
-              language={language}
+              activeCategory={state.activeCategory}
               t={t}
               onOpen={openPicker}
             />
           )}
         </div>
 
-        <BuildSummary
+        <PCPreviewStage
           canvasRef={previewCanvasRef}
           preview={preview}
+          selectedCase={selectedCase}
+          t={t}
+        />
+
+        <BuildSummary
           selectedParts={selectedParts}
           total={total}
           setupFee={setupFee}
@@ -289,16 +292,6 @@ export default function BuilderApp() {
       <footer className="foot">
         <span>{t('catalogFootnote')}</span>
         <span>{t('priceFootnote', { currency })}</span>
-        <span>
-          {t('fxFootnote', {
-            date: new Intl.DateTimeFormat(language === 'sl' ? 'sl-SI' : 'en-GB', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-            }).format(new Date(`${FX_RATES_AS_OF}T00:00:00Z`)),
-          })}
-        </span>
       </footer>
 
       {modalCategory && (
@@ -306,6 +299,7 @@ export default function BuilderApp() {
           key={modalCategory.id}
           category={modalCategory}
           options={availableOptions}
+          currentProduct={selectedParts.find((product) => product.category === modalCategory.id)}
           loading={state.slotLoading}
           query={state.searchQuery}
           sortOrder={state.sortOrder}
