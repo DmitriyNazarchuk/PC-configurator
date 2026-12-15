@@ -1635,7 +1635,8 @@ body {
 /* Catalog rows scale up and expose the sample popularity columns. */
 .modal { width:min(1400px,100%); max-height:94vh; }
 .option-table-head,
-.option {
+.option,
+:root[data-theme='light'] .option {
   display:grid;
   grid-template-columns:48px minmax(0,1fr) clamp(120px,13vw,180px) 112px 150px;
   align-items:center;
@@ -1643,7 +1644,7 @@ body {
 }
 .option-table-head {
   flex:none;
-  padding:12px 26px 11px;
+  padding:12px 34px 11px;
   border-bottom:1px solid var(--line);
   color:var(--muted);
   font-size:12px;
@@ -1685,6 +1686,7 @@ body {
 .optcopy { gap:6px; }
 .optname { font-size:15px; line-height:1.4; }
 .optspec { font-size:12px; line-height:1.5; }
+.option-table-head span:last-child { text-align:right; }
 .option-build-count { display:grid; gap:4px; color:var(--text); font-size:14px; }
 .option-build-count small { color:var(--muted); font-size:11px; }
 .option-rating { color:var(--text); font-size:14px; font-weight:700; white-space:nowrap; }
