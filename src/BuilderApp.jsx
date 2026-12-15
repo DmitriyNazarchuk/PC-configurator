@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import {
   COMPONENTS,
-  POWER_BAR_MAX_WATTS,
-  SETUP_FEE_BY_CURRENCY,
-  formatMoney,
+  FX_RATES_AS_OF,
+  SETUP_FEE_GBP,
 } from './constants.js';
 import { ComponentList, BuildSummary, ComponentPicker } from './components/BuilderComponents.jsx';
 import { builderActions, createSharedBuild, loadCatalog } from './store/builderStore.js';
@@ -12,16 +11,43 @@ import { useBackgroundScene } from './hooks/useBackgroundScene.js';
 import { useBuildCheck } from './hooks/useBuildCheck.js';
 import { useCasePreview } from './hooks/useCasePreview.js';
 import { usePersistedBuild } from './hooks/usePersistedBuild.js';
+import { usePreferences } from './hooks/usePreferences.js';
 import { useSlotOptions } from './hooks/useSlotOptions.js';
+import { createTranslator, translateMessage } from './i18n.js';
 import caseModels from './case-models.json';
+
+function PreferenceToggle({ label, value, onChange }) {
+  return (
+    <button
+      type="button"
+      className="preference-toggle"
+      aria-label={`${label}: ${value}`}
+      title={label}
+      onClick={onChange}
+    >
+      {value}
+    </button>
+  );
+}
 
 export default function BuilderApp() {
   const dispatch = useDispatch();
   const state = useSelector((rootState) => rootState.builder);
+  const { preferences, updatePreference } = usePreferences();
+  const { currency, language, theme } = preferences;
+  const t = useMemo(() => createTranslator(language), [language]);
   const [toast, setToast] = useState('');
   const [sharing, setSharing] = useState(false);
   const toastTimeoutRef = useRef(null);
   const previewCanvasRef = useRef(null);
+  const categories = useMemo(
+    () =>
+      COMPONENTS.map((category) => ({
+        ...category,
+        label: t(`category${category.id[0].toUpperCase()}${category.id.slice(1)}`),
+      })),
+    [t],
+  );
 
   useBackgroundScene();
   usePersistedBuild(state);
@@ -37,6 +63,10 @@ export default function BuilderApp() {
     return () => request.abort();
   }, [dispatch]);
 
+  useEffect(() => {
+    document.title = t('documentTitle');
+  }, [t]);
+
   const productsById = useMemo(
     () => new Map(state.items.map((product) => [String(product.id), product])),
     [state.items],
@@ -51,7 +81,7 @@ export default function BuilderApp() {
     caseModels.models?.[selectedCase?.slug] ||
     caseModels.models?.[String(selectedCase?.id)];
   const preview = useCasePreview(previewCanvasRef, selectedCase, modelUrl);
-  const setupFee = SETUP_FEE_BY_CURRENCY[state.currency] ?? 0;
+  const setupFee = SETUP_FEE_GBP;
   const compatibility = state.check?.compatibility;
   const invalidSlots = new Set(compatibility?.invalidSlots || []);
   const total =
@@ -91,12 +121,12 @@ export default function BuilderApp() {
     (category) => {
       const caseSelected = Boolean(productsById.get(state.selected.case));
       if (category !== 'case' && !caseSelected) {
-        showToast('Choose a case first to unlock component selection.');
+        showToast(t('chooseCaseUnlock'));
         return;
       }
       dispatch(builderActions.setModal(category));
     },
-    [dispatch, productsById, showToast, state.selected.case],
+    [dispatch, productsById, showToast, state.selected.case, t],
   );
 
   const closePicker = useCallback(() => {
@@ -113,7 +143,7 @@ export default function BuilderApp() {
 
   const shareBuild = useCallback(async () => {
     if (!productsById.get(state.selected.case)) {
-      showToast('Choose a case before sharing your build.');
+      showToast(t('chooseCaseBeforeShare'));
       dispatch(builderActions.setModal('case'));
       return;
     }
@@ -125,21 +155,21 @@ export default function BuilderApp() {
       const shareUrl = new URL(window.location.href);
       shareUrl.hash = new URLSearchParams({ build: build.id }).toString();
       await navigator.clipboard.writeText(shareUrl.href);
-      showToast('Share link copied.');
+      showToast(t('shareCopied'));
     } catch (error) {
-      showToast(error.message || 'Could not create a share link.');
+      showToast(translateMessage(error.message || t('shareFailed'), language));
     } finally {
       setSharing(false);
     }
-  }, [dispatch, productsById, showToast, state.selected]);
+  }, [dispatch, language, productsById, showToast, state.selected, t]);
 
-  const modalCategory = COMPONENTS.find(({ id }) => id === state.modal);
+  const modalCategory = categories.find(({ id }) => id === state.modal);
   const checkedParts = state.check?.parts || [];
 
   return (
     <div className="app">
       <header className="top">
-        <a className="brand" href="/" aria-label="BuildLab home">
+        <a className="brand" href="/" aria-label={t('homeLabel')}>
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
@@ -149,18 +179,51 @@ export default function BuilderApp() {
           <span className="brand-word">
             build<span>lab</span>
           </span>
-          <small>PC BUILDER</small>
+          <small>{t('pcBuilder')}</small>
         </a>
-        <div className="catalog-source">
-          <span aria-hidden="true">●</span> {state.source} · {state.currency}
+        <div className="top-right">
+          <div className="preference-controls">
+            <button
+              type="button"
+              className="theme-icon-button"
+              aria-label={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
+              title={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
+              onClick={() => updatePreference('theme', theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3.5" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+                  <path d="M16 3v4m-2-2h4" />
+                </svg>
+              )}
+            </button>
+            <PreferenceToggle
+              label={t('language')}
+              value={language.toUpperCase()}
+              onChange={() => updatePreference('language', language === 'en' ? 'sl' : 'en')}
+            />
+            <PreferenceToggle
+              label={t('currency')}
+              value={currency}
+              onChange={() => updatePreference('currency', currency === 'EUR' ? 'USD' : 'EUR')}
+            />
+          </div>
+          <div className="catalog-source">
+            <span aria-hidden="true">●</span> {translateMessage(state.source, language)} · {currency}
+          </div>
         </div>
       </header>
 
       <section className="hero">
         <div>
-          <div className="tag">CUSTOM PC · CONFIGURATOR</div>
-          <h1>Build your system. Your way.</h1>
-          <p>Choose your parts. Compatibility updates as you build.</p>
+          <div className="tag">{t('heroTag')}</div>
+          <h1>{t('heroTitle')}</h1>
+          <p>{t('heroDescription')}</p>
         </div>
         <div className="actions">
           <button
@@ -168,10 +231,10 @@ export default function BuilderApp() {
             className="btn"
             onClick={() => dispatch(builderActions.resetBuild())}
           >
-            ↺　Reset build
+            ↺　{t('resetBuild')}
           </button>
           <button type="button" className="btn primary" disabled={sharing} onClick={shareBuild}>
-            {sharing ? 'Saving…' : '↗　Share build'}
+            {sharing ? t('saving') : `↗　${t('shareBuild')}`}
           </button>
         </div>
       </section>
@@ -180,26 +243,28 @@ export default function BuilderApp() {
         <div>
           {state.error && (
             <p className="error-banner" role="alert">
-              {state.error}
+              {translateMessage(state.error, language)}
             </p>
           )}
           {state.warnings.map((warning) => (
             <p className="catalog-warning" key={warning} role="status">
-              {warning}
+              {translateMessage(warning, language)}
             </p>
           ))}
           {state.loading ? (
             <section className="panel loading" role="status">
-              Loading component catalog…
+              {t('catalogLoading')}
             </section>
           ) : (
             <ComponentList
-              categories={COMPONENTS}
+              categories={categories}
               selectedParts={selectedParts}
               invalidSlots={invalidSlots}
               hasCase={Boolean(selectedCase)}
               checkedParts={checkedParts}
-              currency={state.currency}
+              currency={currency}
+              language={language}
+              t={t}
               onOpen={openPicker}
             />
           )}
@@ -211,7 +276,9 @@ export default function BuilderApp() {
           selectedParts={selectedParts}
           total={total}
           setupFee={setupFee}
-          currency={state.currency}
+          currency={currency}
+          language={language}
+          t={t}
           power={power}
           recommendedPsu={recommendedPsu}
           compatibility={compatibility}
@@ -220,8 +287,18 @@ export default function BuilderApp() {
       </main>
 
       <footer className="foot">
-        <span>buildlab · PC configurator</span>
-        <span>Local sample catalog · estimated {state.currency} prices</span>
+        <span>{t('catalogFootnote')}</span>
+        <span>{t('priceFootnote', { currency })}</span>
+        <span>
+          {t('fxFootnote', {
+            date: new Intl.DateTimeFormat(language === 'sl' ? 'sl-SI' : 'en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(`${FX_RATES_AS_OF}T00:00:00Z`)),
+          })}
+        </span>
       </footer>
 
       {modalCategory && (
@@ -236,8 +313,10 @@ export default function BuilderApp() {
           onSortChange={(sortOrder) => dispatch(builderActions.setSortOrder(sortOrder))}
           onChoose={choosePart}
           onClose={closePicker}
-          currency={state.currency}
-          error={state.slotError}
+          currency={currency}
+          language={language}
+          t={t}
+          error={translateMessage(state.slotError, language)}
         />
       )}
 

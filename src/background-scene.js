@@ -26,7 +26,7 @@ export function mountBackgroundScene() {
   const field = new THREE.Group();
   scene.add(field);
 
-  const count = window.innerWidth < 700 ? 48 : 92;
+  const count = window.innerWidth < 700 ? 56 : 108;
   const positions = new Float32Array(count * 3);
   const nodes = [];
   for (let i = 0; i < count; i++) {
@@ -43,10 +43,10 @@ export function mountBackgroundScene() {
   const points = new THREE.Points(
     pointGeometry,
     new THREE.PointsMaterial({
-      color: 0xb8d78a,
-      size: 0.055,
+      color: 0xa8ce73,
+      size: 0.07,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.82,
       depthWrite: false,
     }),
   );
@@ -55,7 +55,7 @@ export function mountBackgroundScene() {
   const links = [];
   for (let a = 0; a < nodes.length; a++) {
     for (let b = a + 1; b < nodes.length; b++) {
-      if (nodes[a].distanceToSquared(nodes[b]) < 5.4 && Math.random() > 0.48)
+      if (nodes[a].distanceToSquared(nodes[b]) < 5.8 && Math.random() > 0.4)
         links.push(nodes[a], nodes[b]);
     }
   }
@@ -63,9 +63,9 @@ export function mountBackgroundScene() {
   const linkLines = new THREE.LineSegments(
     linkGeometry,
     new THREE.LineBasicMaterial({
-      color: 0x78916a,
+      color: 0x789565,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.36,
       depthWrite: false,
     }),
   );
@@ -75,14 +75,15 @@ export function mountBackgroundScene() {
   for (const [x, y, scale] of [
     [-9, 2.7, 1.5],
     [8.5, -2.4, 1.15],
+    [1.5, 4.3, 0.72],
   ]) {
     const mesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1, 1),
       new THREE.MeshBasicMaterial({
-        color: 0x92b56e,
+        color: 0xa2c879,
         wireframe: true,
         transparent: true,
-        opacity: 0.1,
+        opacity: 0.22,
         depthWrite: false,
       }),
     );
@@ -91,6 +92,24 @@ export function mountBackgroundScene() {
     field.add(mesh);
     accents.push(mesh);
   }
+
+  const applyTheme = () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    points.material.color.set(light ? 0x456a3d : 0xa8ce73);
+    points.material.opacity = light ? 0.9 : 0.82;
+    linkLines.material.color.set(light ? 0x3c6035 : 0x789565);
+    linkLines.material.opacity = light ? 0.55 : 0.36;
+    accents.forEach((accent) => {
+      accent.material.color.set(light ? 0x557c45 : 0xa2c879);
+      accent.material.opacity = light ? 0.3 : 0.22;
+    });
+  };
+  const themeObserver = new MutationObserver(applyTheme);
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  applyTheme();
 
   let frame = 0;
   let lastFrame = 0;
@@ -113,10 +132,12 @@ export function mountBackgroundScene() {
     lastFrame = time;
     pointerX += (aimX - pointerX) * 0.035;
     pointerY += (aimY - pointerY) * 0.035;
-    field.rotation.y = pointerX + time * 0.000018;
+    field.rotation.y = pointerX + time * 0.000045;
     field.rotation.x = pointerY;
-    accents[0].rotation.y += 0.0015;
-    accents[1].rotation.x += 0.0012;
+    accents[0].rotation.y += 0.0024;
+    accents[1].rotation.x += 0.0019;
+    accents[2].rotation.y -= 0.0017;
+    accents[1].scale.setScalar(1.15 + Math.sin(time * 0.0011) * 0.035);
     renderer.render(scene, camera);
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -127,6 +148,7 @@ export function mountBackgroundScene() {
     cancelAnimationFrame(frame);
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('resize', onResize);
+    themeObserver.disconnect();
     scene.traverse((object) => {
       object.geometry?.dispose();
       object.material?.dispose?.();

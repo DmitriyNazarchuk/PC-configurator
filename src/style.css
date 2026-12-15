@@ -1251,6 +1251,19 @@ body * {
   color: #e8eee8;
   padding: 11px 12px;
 }
+.option-incompatible {
+  border-color: #514332;
+}
+.option-compatibility {
+  display: block;
+  margin-top: 5px;
+  color: var(--lime);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.option-compatibility.is-incompatible {
+  color: var(--warn);
+}
 .modalhead h2 {
   margin: 0;
   font-size: 16px;

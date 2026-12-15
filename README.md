@@ -1,30 +1,74 @@
 # BuildLab PC Builder
 
-BuildLab is an English-language PC configurator built with React, Redux Toolkit, Vite, Three.js, and Node.js API functions. Parts and compatibility data come from the JSON catalog in `data/`.
+**[Open the live demo](https://pc-configurator-rust.vercel.app)**
 
-## Deploy to Vercel
+BuildLab is a browser-based PC configurator. Choose components, review compatibility warnings and estimated power use, preview the selected case in 3D, and share a build with a link.
 
-1. In Vercel, choose **Add New → Project** and import `DmitriyNazarchuk/PC-configurator` from GitHub. Set the project root to the repository root.
-2. Use the **Vite** framework preset. Set the build command to `pnpm build` and the output directory to `dist`.
-3. Deploy. Vercel publishes the React app and the endpoints under `api/` together. Later pushes to the connected branch trigger new deployments.
+The project is built with React, Redux Toolkit, Vite, Three.js, and a small Node.js API. The same catalog and compatibility logic power the local server and the Vercel API functions.
 
-No environment variables or database are required for the current demo. The API reads the local JSON catalog, recalculates build totals and compatibility on the server, and validates shared component IDs. Share URLs carry an encoded list of public catalog IDs, so they continue to work without a writable server filesystem. The encoded IDs are not secret; the API resolves every ID against the catalog before returning a build.
+## Features
 
-The build copies case models from `models/cases/` into the generated `public/models/cases/` directory before Vite builds the static site. The generated copy is ignored by Git. The five source GLB models currently total about 60 MB.
+- Build a PC from eight component categories, starting with a case.
+- Check CPU and motherboard sockets, motherboard and case form factors, GPU and cooler clearance, memory type, cooler socket support, and estimated PSU capacity.
+- See every component option; incompatible parts show the conflict they would introduce.
+- Search and sort the local component catalog.
+- View an interactive Three.js preview of supported PC cases.
+- Keep the current selection in browser storage and share builds by URL.
+- Recalculate totals and compatibility on the server before returning a build.
+- Switch between dark and light themes, English and Slovenian, and EUR and USD.
 
-Vercel Hobby is free for personal, non-commercial projects and includes usage limits for serverless functions. Review Vercel's [Hobby plan](https://vercel.com/docs/plans/hobby) and [platform limits](https://vercel.com/docs/limits) before deploying.
+## Stack and structure
+
+| Area | Implementation |
+| --- | --- |
+| UI | React, CSS, Vite |
+| Client state | Redux Toolkit |
+| 3D preview | Three.js with GLTF models |
+| API | Node.js local server and Vercel functions |
+| Catalog | JSON files under `data/` |
+| Shared domain logic | `lib/catalog.js` and `lib/share-build.js` |
+
+The local server and Vercel functions use the same catalog and compatibility helpers. On Vercel, share IDs encode public catalog IDs and are resolved against the catalog on each request. The local production server saves share records to `storage/builds.json`.
 
 ## Run locally
+
+Requirements: Node.js 22.12 or later and pnpm.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open `http://127.0.0.1:5173`. The development server runs Vite and the local Node API together. For the local production server, run `pnpm build` and then `pnpm start`; it serves the site at `http://localhost:4173` and stores local share records in `storage/builds.json`.
+Open `http://127.0.0.1:5173`. The development command starts the local API and Vite together.
 
-## Catalog and case models
+To run the production build locally:
 
-Each component category has its own JSON file under `data/`. `data/categories.json` controls the order of the component slots. Prices and specifications are sample values, not live retailer data.
+```sh
+pnpm build
+pnpm start
+```
 
-Place new GLB models in `models/cases/`, assign their `/models/cases/<filename>` path in `data/case.json`, then deploy. Before publishing a model, check its Sketchfab license and attribution requirements.
+The production server listens on `http://localhost:4173` by default.
+
+## API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service health |
+| `GET` | `/api/categories` | Component categories |
+| `GET` | `/api/components` | Catalog; optional category, search, sort, and selected IDs for per-option compatibility notes |
+| `POST` | `/api/builds/check` | Validate component IDs and summarize a build |
+| `POST` | `/api/builds` | Create a shareable build |
+| `GET` | `/api/builds/:id` | Resolve a shared build |
+
+## Deploy to Vercel
+
+Import this repository and use the Vite preset, `pnpm build` as the build command, and `dist` as the output directory. No environment variables or database are required for the demo. Vercel publishes the functions under `api/` alongside the frontend.
+
+The build script copies case models from `models/cases/` into `public/models/cases/` before Vite builds the site.
+
+## Demo data and limitations
+
+Catalog prices and specifications are sample GBP values, not live retailer data. EUR and USD amounts use a fixed approximate conversion from GBP based on the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) dated 15 December 2026; rates are not fetched live. Compatibility checks cover the properties represented in the local catalog, and power draw is an estimate. Treat the results as a demo, not purchasing advice.
+
+The five source GLB models currently total about 60 MB. Optimize models before adding more, and check each model's license and attribution requirements before publishing it.

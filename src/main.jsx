@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import BuilderApp from './BuilderApp.jsx';
 import { store } from './store/builderStore.js';
 import './style.css';
+import './theme.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

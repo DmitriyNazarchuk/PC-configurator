@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   catalog,
   getCategories,
+  listProductOptions,
   listProducts,
   resolveProducts,
   summarizeBuild,
@@ -158,19 +159,27 @@ async function handleRequest(request, response) {
     return sendJson(response, 200, getCategories());
   }
   if (url.pathname === '/api/components') {
-    const products = listProducts({
-      category: url.searchParams.get('category') || undefined,
-      query: url.searchParams.get('q') || '',
-      sort: url.searchParams.get('sort') || undefined,
-    });
-    return sendJson(response, 200, {
-      items: products,
-      total: products.length,
-      currency: catalog.currency,
-      updatedAt: catalog.updatedAt,
-      source: catalog.source,
-      warnings: catalog.warnings,
-    });
+    try {
+      const rawIds = url.searchParams.get('ids');
+      const selectedIds = rawIds === null ? null : rawIds.split(',').filter(Boolean);
+      const listOptions = selectedIds === null ? listProducts : listProductOptions;
+      const products = listOptions({
+        category: url.searchParams.get('category') || undefined,
+        query: url.searchParams.get('q') || '',
+        sort: url.searchParams.get('sort') || undefined,
+        selectedIds: selectedIds ?? undefined,
+      });
+      return sendJson(response, 200, {
+        items: products,
+        total: products.length,
+        currency: catalog.currency,
+        updatedAt: catalog.updatedAt,
+        source: catalog.source,
+        warnings: catalog.warnings,
+      });
+    } catch (error) {
+      return sendJson(response, error.status || 400, { error: error.message });
+    }
   }
   if (url.pathname === '/api/builds/check' && request.method === 'POST') {
     try {

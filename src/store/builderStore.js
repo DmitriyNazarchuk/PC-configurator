@@ -120,6 +120,7 @@ const builderSlice = createSlice({
       state.selected[category] = id;
       state.modal = null;
       state.slotOptions = null;
+      state.slotLoading = false;
       state.check = null;
       state.checkError = '';
       state.canPersistSelection = true;
@@ -127,7 +128,7 @@ const builderSlice = createSlice({
     setModal(state, action) {
       state.modal = action.payload;
       state.slotOptions = null;
-      state.slotLoading = false;
+      state.slotLoading = Boolean(action.payload);
       state.slotError = '';
       state.searchQuery = '';
     },
