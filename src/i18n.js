@@ -13,8 +13,9 @@ const messages = {
     navBuilds: 'Build ideas',
     navStart: 'My build',
     landingEyebrow: 'THE PC BUILDER, YOUR WAY',
-    landingHeadline: 'Build a PC that\'s yours.',
-    landingLede: 'Choose every part with confidence. Check compatibility, explore the details, and bring your next build to life.',
+    landingHeadline: "Build a PC that's yours.",
+    landingLede:
+      'Choose every part with confidence. Check compatibility, explore the details, and bring your next build to life.',
     landingFeatureCompatibility: 'Compatibility checks',
     landingFeaturePreview: 'Interactive 3D preview',
     landingFeaturePower: 'Power estimates',
@@ -31,7 +32,8 @@ const messages = {
     landingCaption: 'A better build starts one component at a time.',
     buildsEyebrow: 'A LITTLE INSPIRATION',
     buildsTitle: 'Start with an idea.',
-    buildsDescription: 'Curated builds are on the way. For now, make the first move and create your own.',
+    buildsDescription:
+      'Curated builds are on the way. For now, make the first move and create your own.',
     startFromScratch: 'Start from scratch',
     curatedBuilds: 'CURATED BUILDS',
     comingSoonBadge: 'COMING SOON',
@@ -148,7 +150,8 @@ const messages = {
     navStart: 'Moja sestava',
     landingEyebrow: 'SESTAVLJALNIK RAČUNALNIKOV PO TVOJE',
     landingHeadline: 'Sestavi računalnik po svoje.',
-    landingLede: 'Zanesljivo izberi vsako komponento. Preveri združljivost, razišči podrobnosti in oživi svojo naslednjo sestavo.',
+    landingLede:
+      'Zanesljivo izberi vsako komponento. Preveri združljivost, razišči podrobnosti in oživi svojo naslednjo sestavo.',
     landingFeatureCompatibility: 'Preverjanje združljivosti',
     landingFeaturePreview: 'Interaktivni 3D-predogled',
     landingFeaturePower: 'Ocena porabe',
@@ -165,7 +168,8 @@ const messages = {
     landingCaption: 'Dobra sestava se začne pri eni komponenti.',
     buildsEyebrow: 'MALO NAVDIHA',
     buildsTitle: 'Začni z idejo.',
-    buildsDescription: 'Pripravljene sestave so na poti. Za zdaj naredi prvi korak in ustvari svojo.',
+    buildsDescription:
+      'Pripravljene sestave so na poti. Za zdaj naredi prvi korak in ustvari svojo.',
     startFromScratch: 'Začni od začetka',
     curatedBuilds: 'PRIPRAVLJENE SESTAVE',
     comingSoonBadge: 'KMALU',
@@ -219,7 +223,8 @@ const messages = {
     fpsResolveCompatibility: 'Odpravi težave z združljivostjo za prikaz ocene FPS.',
     fpsUnavailable: 'Ocena FPS za to grafično kartico še ni na voljo.',
     fpsRayTracingOff: 'RT izklopljen',
-    fpsDisclaimer: 'Lokalna ocena GPU, CPE in RAM · Dejanski FPS je odvisen od prizora in nastavitev.',
+    fpsDisclaimer:
+      'Lokalna ocena GPU, CPE in RAM · Dejanski FPS je odvisen od prizora in nastavitev.',
     canvasLabel: 'Interaktivni 3D-predogled ohišja',
     choosePartsToStart: 'Izberi komponente za začetek sestave.',
     checkingCompatibility: 'Preverjanje združljivosti…',
@@ -270,6 +275,8 @@ const messages = {
 };
 
 const exactSlovenianMessages = {
+  'This shared link is invalid. Your own build is shown instead.':
+    'Povezava za deljenje ni veljavna. Prikazana je tvoja sestava.',
   'Choose a case first to unlock component selection.':
     'Najprej izberi ohišje, da odkleneš izbiro komponent.',
   'Choose a case before sharing a build.': 'Pred deljenjem sestave izberi ohišje.',
@@ -312,36 +319,32 @@ export function createTranslator(language = 'en') {
   };
 }
 
+const slovenianWarnings = {
+  NO_CASE: () => 'Za začetek sestave najprej izberi ohišje.',
+  SOCKET_MISMATCH: (p) => `Procesor uporablja ${p.cpu}; matična plošča uporablja ${p.board}.`,
+  FORM_FACTOR: (p) => `Matična plošča ${p.formFactor} ne ustreza temu ohišju.`,
+  GPU_TOO_LONG: (p) => `Grafična kartica meri ${p.length} mm; ohišje omogoča največ ${p.max} mm.`,
+  COOLER_TOO_TALL: (p) =>
+    `Hladilnik procesorja meri ${p.height} mm; ohišje omogoča največ ${p.max} mm.`,
+  MEMORY_TYPE: (p) => `Matična plošča ne podpira pomnilnika ${p.type}.`,
+  COOLER_SOCKET: (p) => `Hladilnik procesorja ne podpira podnožja ${p.socket}.`,
+  PSU_TOO_WEAK: (p) => `Ocenjena poraba (${p.draw} W) presega zmogljivost izbranega napajalnika.`,
+};
+
 export function translateMessage(message, language = 'en') {
+  if (message?.code) {
+    const translate = language === 'sl' && slovenianWarnings[message.code];
+    return translate ? translate(message.params) : message.message;
+  }
   if (language !== 'sl' || typeof message !== 'string') return message;
   if (exactSlovenianMessages[message]) return exactSlovenianMessages[message];
 
   const requestFailure = message.match(/^Request failed \((\d{3})\)$/);
   if (requestFailure) return `Zahteva ni uspela (HTTP ${requestFailure[1]}).`;
 
-  let match = message.match(/^CPU uses (.+); motherboard uses (.+)\.$/);
-  if (match) return `Procesor uporablja ${match[1]}; matična plošča uporablja ${match[2]}.`;
-
-  match = message.match(/^(.+) motherboard does not fit this case\.$/);
-  if (match) return `Matična plošča ${match[1]} ne ustreza temu ohišju.`;
-
-  match = message.match(/^Graphics card is (\d+) mm; case clearance is (\d+) mm\.$/);
-  if (match) return `Grafična kartica meri ${match[1]} mm; ohišje omogoča največ ${match[2]} mm.`;
-
-  match = message.match(/^CPU cooler is (\d+) mm; case clearance is (\d+) mm\.$/);
-  if (match) return `Hladilnik procesorja meri ${match[1]} mm; ohišje omogoča največ ${match[2]} mm.`;
-
-  match = message.match(/^(.+) memory is not supported by this motherboard\.$/);
-  if (match) return `Matična plošča ne podpira pomnilnika ${match[1]}.`;
-
-  match = message.match(/^CPU cooler does not support (.+)\.$/);
-  if (match) return `Hladilnik procesorja ne podpira podnožja ${match[1]}.`;
-
-  match = message.match(/^Estimated power draw \((\d+) W\) is too high for the selected PSU\.$/);
-  if (match) return `Ocenjena poraba (${match[1]} W) presega zmogljivost izbranega napajalnika.`;
-
-  match = message.match(/^Only one (.+) can be selected\.$/);
-  if (match) return `Izbereš lahko samo eno komponento kategorije ${slovenianCategories[match[1]] || match[1]}.`;
+  const match = message.match(/^Only one (.+) can be selected\.$/);
+  if (match)
+    return `Izbereš lahko samo eno komponento kategorije ${slovenianCategories[match[1]] || match[1]}.`;
 
   return message;
 }

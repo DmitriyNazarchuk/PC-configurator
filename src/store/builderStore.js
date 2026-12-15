@@ -67,8 +67,14 @@ export const loadCatalog = createAsyncThunk('builder/loadCatalog', async (_, { s
         canPersistSelection: false,
       };
     } catch (error) {
+      if (signal.aborted) throw error;
       console.warn('Could not load the shared build:', error);
     }
+  }
+
+  if (new URLSearchParams(window.location.hash.slice(1)).has('build')) {
+    const notice = 'This shared link is invalid. Your own build is shown instead.';
+    catalog.warnings = [...(catalog.warnings || []), notice];
   }
 
   return {
@@ -129,14 +135,6 @@ const builderSlice = createSlice({
     },
     setModal(state, action) {
       state.modal = action.payload;
-      state.slotOptions = null;
-      state.slotLoading = Boolean(action.payload);
-      state.slotError = '';
-      state.searchQuery = '';
-    },
-    setActiveCategory(state, action) {
-      state.activeCategory = action.payload;
-      state.modal = null;
       state.slotOptions = null;
       state.slotLoading = Boolean(action.payload);
       state.slotError = '';

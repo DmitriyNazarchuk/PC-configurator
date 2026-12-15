@@ -1,26 +1,19 @@
-import { randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { createGzip } from 'node:zlib';
 import { createServer } from 'node:http';
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  catalog,
-  getCategories,
-  listProductOptions,
-  listProducts,
-  resolveProducts,
-  summarizeBuild,
-} from './lib/catalog.js';
+import health from './api/health.js';
+import categories from './api/categories.js';
+import components from './api/components.js';
+import saveBuild from './api/builds/index.js';
+import checkBuild from './api/builds/check.js';
+import getBuild from './api/builds/[id].js';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const distributionDirectory = resolve(projectRoot, 'dist');
 const caseModelsDirectory = resolve(projectRoot, 'models/cases');
-const savedBuildsDirectory = resolve(projectRoot, 'storage');
-const savedBuildsPath = join(savedBuildsDirectory, 'builds.json');
-const maximumRequestBytes = 16 * 1024;
-const buildIdPattern = /^BL-[A-F0-9]{8}$/;
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -36,67 +29,12 @@ const mimeTypes = {
   '.gltf': 'model/gltf+json',
   '.bin': 'application/octet-stream',
 };
-const savedBuilds = await loadSavedBuilds();
-
-async function loadSavedBuilds() {
-  try {
-    const content = await readFile(savedBuildsPath, 'utf8');
-    const records = JSON.parse(content);
-    if (!Array.isArray(records)) throw new Error('Saved builds must be a JSON array.');
-
-    const validBuilds = new Map();
-    for (const record of records) {
-      if (!record || typeof record.id !== 'string' || !buildIdPattern.test(record.id)) continue;
-      try {
-        const products = resolveProducts(record.components);
-        if (!products.some((product) => product.category === 'case')) continue;
-        validBuilds.set(record.id, {
-          id: record.id,
-          ...summarizeBuild(products),
-          createdAt:
-            typeof record.createdAt === 'string' ? record.createdAt : new Date(0).toISOString(),
-        });
-      } catch {
-        // Ignore invalid or outdated records and keep serving the remaining saved builds.
-      }
-    }
-    return validBuilds;
-  } catch (error) {
-    if (error.code !== 'ENOENT') {
-      console.warn('Could not load persisted builds:', error);
-    }
-    return new Map();
-  }
-}
-
-async function persistSavedBuilds() {
-  await mkdir(savedBuildsDirectory, { recursive: true });
-  const temporaryPath = `${savedBuildsPath}.${process.pid}.tmp`;
-  await writeFile(temporaryPath, JSON.stringify([...savedBuilds.values()], null, 2));
-  await rename(temporaryPath, savedBuildsPath);
-}
-
 function sendJson(response, status, payload) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
   });
   response.end(JSON.stringify(payload));
-}
-
-async function readJsonRequest(request) {
-  let body = '';
-  for await (const chunk of request) {
-    body += chunk;
-    if (Buffer.byteLength(body) > maximumRequestBytes) {
-      throw Object.assign(new Error('Request body is too large.'), { status: 413 });
-    }
-  }
-  try {
-    return JSON.parse(body || '{}');
-  } catch {
-    throw Object.assign(new Error('Request body must be valid JSON.'), { status: 400 });
-  }
 }
 
 async function serveCaseModel(request, response, pathname) {
@@ -134,102 +72,38 @@ async function serveCaseModel(request, response, pathname) {
   }
 }
 
+const apiRoutes = {
+  '/api/health': health,
+  '/api/categories': categories,
+  '/api/components': components,
+  '/api/builds': saveBuild,
+  '/api/builds/check': checkBuild,
+};
+
+// Run the same handlers Vercel runs, with the two response helpers they expect.
+function handleApi(request, response, url) {
+  let handler = Object.hasOwn(apiRoutes, url.pathname) ? apiRoutes[url.pathname] : null;
+  request.query = Object.fromEntries(url.searchParams);
+  if (!handler && url.pathname.startsWith('/api/builds/')) {
+    handler = getBuild;
+    request.query.id = url.pathname.slice('/api/builds/'.length);
+  }
+  if (!handler) return sendJson(response, 404, { error: 'API route not found.' });
+
+  response.status = (code) => Object.assign(response, { statusCode: code });
+  response.json = (payload) => {
+    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    response.end(JSON.stringify(payload));
+  };
+  return handler(request, response);
+}
+
 async function handleRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
-  if (request.method === 'OPTIONS') {
-    response.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    });
-    return response.end();
-  }
   if (url.pathname.startsWith('/models/cases/')) {
     return serveCaseModel(request, response, url.pathname);
   }
-  if (url.pathname === '/api/health') {
-    return sendJson(response, 200, {
-      ok: true,
-      service: 'buildlab-api',
-      version: '3.0.0',
-      catalog: 'local-json',
-    });
-  }
-  if (url.pathname === '/api/categories') {
-    return sendJson(response, 200, getCategories());
-  }
-  if (url.pathname === '/api/components') {
-    try {
-      const rawIds = url.searchParams.get('ids');
-      const selectedIds = rawIds === null ? null : rawIds.split(',').filter(Boolean);
-      const listOptions = selectedIds === null ? listProducts : listProductOptions;
-      const products = listOptions({
-        category: url.searchParams.get('category') || undefined,
-        query: url.searchParams.get('q') || '',
-        sort: url.searchParams.get('sort') || undefined,
-        selectedIds: selectedIds ?? undefined,
-      });
-      return sendJson(response, 200, {
-        items: products,
-        total: products.length,
-        currency: catalog.currency,
-        updatedAt: catalog.updatedAt,
-        source: catalog.source,
-        warnings: catalog.warnings,
-      });
-    } catch (error) {
-      return sendJson(response, error.status || 400, { error: error.message });
-    }
-  }
-  if (url.pathname === '/api/builds/check' && request.method === 'POST') {
-    try {
-      const payload = await readJsonRequest(request);
-      const products = resolveProducts(payload.productIds || []);
-      const summary = summarizeBuild(products);
-      return sendJson(response, 200, { ...summary, source: 'local' });
-    } catch (error) {
-      return sendJson(response, error.status || 400, { error: error.message });
-    }
-  }
-  if (url.pathname === '/api/builds' && request.method === 'POST') {
-    try {
-      const payload = await readJsonRequest(request);
-      const products = resolveProducts(payload.components);
-      if (!products.some((product) => product.category === 'case')) {
-        return sendJson(response, 422, { error: 'Choose a case before saving a build.' });
-      }
-      const id = `BL-${randomBytes(4).toString('hex').toUpperCase()}`;
-      const build = {
-        id,
-        ...summarizeBuild(products),
-        createdAt: new Date().toISOString(),
-      };
-      savedBuilds.set(id, build);
-      try {
-        await persistSavedBuilds();
-      } catch (error) {
-        savedBuilds.delete(id);
-        console.error('Could not persist the shared build:', error);
-        return sendJson(response, 500, { error: 'Could not save this build.' });
-      }
-      return sendJson(response, 201, build);
-    } catch (error) {
-      return sendJson(response, error.status || 400, { error: error.message });
-    }
-  }
-  if (url.pathname.startsWith('/api/builds/')) {
-    const buildId = url.pathname.slice('/api/builds/'.length);
-    if (!buildIdPattern.test(buildId))
-      return sendJson(response, 400, { error: 'Invalid build ID.' });
-    const build = savedBuilds.get(buildId);
-    return build
-      ? sendJson(response, 200, build)
-      : sendJson(response, 404, { error: 'Build not found.' });
-  }
-  if (url.pathname.startsWith('/api/')) {
-    return sendJson(response, 404, { error: 'API route not found.' });
-  }
-
+  if (url.pathname.startsWith('/api/')) return handleApi(request, response, url);
   return serveStaticFile(response, url.pathname);
 }
 

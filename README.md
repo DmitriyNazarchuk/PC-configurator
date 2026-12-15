@@ -29,7 +29,7 @@ The project is built with React, Redux Toolkit, Vite, Three.js, and a small Node
 | Catalog | JSON files under `data/` |
 | Shared domain logic | `lib/catalog.js` and `lib/share-build.js` |
 
-The local server and Vercel functions use the same catalog and compatibility helpers. On Vercel, share IDs encode public catalog IDs and are resolved against the catalog on each request. The local production server saves share records to `storage/builds.json`.
+The local server and Vercel functions use the same catalog and compatibility helpers. Share IDs encode public catalog IDs and are resolved against the catalog on each request, both locally and on Vercel.
 
 ## Run locally
 
