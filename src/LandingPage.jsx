@@ -145,7 +145,7 @@ export default function LandingPage() {
 
       <section className="landing-bottom">
         <span>{t('landingBottomLine')}</span>
-        <a href="/builder">{t('startBuilding')} <span aria-hidden="true">↗</span></a>
+        <a href="/builder">{t('startBuilding')} <span aria-hidden="true">→</span></a>
       </section>
     </main>
   );
