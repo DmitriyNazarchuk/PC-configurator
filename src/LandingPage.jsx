@@ -40,20 +40,31 @@ function Preferences({ t, language, theme, updatePreference }) {
 function HeroVideo({ t }) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Safari and every iOS browser drop the alpha channel of WebM, so they get animated WebP.
+  const isApple = navigator.vendor === 'Apple Computer, Inc.';
+
   return (
     <div className="exploded-pc" aria-label={t('pcAnimationAlt')} role="img">
       <div className="pc-glow" />
-      <video
-        className="hero-build-video"
-        autoPlay={!reduceMotion}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={t('pcAnimationAlt')}
-      >
-        <source src="/media/pc-assembly.webm" type="video/webm" />
-      </video>
+      {isApple ? (
+        <img
+          className="hero-build-video"
+          src={reduceMotion ? '/media/pc-assembly-still.webp' : '/media/pc-assembly.webp'}
+          alt=""
+        />
+      ) : (
+        <video
+          className="hero-build-video"
+          autoPlay={!reduceMotion}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={t('pcAnimationAlt')}
+        >
+          <source src="/media/pc-assembly.webm" type="video/webm" />
+        </video>
+      )}
     </div>
   );
 }

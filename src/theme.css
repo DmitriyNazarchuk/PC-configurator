@@ -1913,3 +1913,29 @@ body { overflow-x:clip; }
 :root[data-theme='light'] .metric .bar { background:#d5cfc7; }
 :root[data-theme='light'] .metric .bar i { background:#71635a; }
 .summary .fps-card { margin-top:14px; }
+
+/* Builder: one shared surface, readable small text, useful empty state. */
+.preview-loading { flex-direction:column; gap:16px; font-size:13px; }
+.preview-empty-art { opacity:.35; }
+.preview-empty-art svg { width:140px; height:140px; }
+.builder-workspace .component-entry-label,
+.builder-workspace .summary .note { font-size:12px; }
+.builder-workspace .component-entry.is-locked { opacity:.75; }
+.builder-workspace .fps-card { background:linear-gradient(90deg,#08121bf5 0%,#09131be6 65%,#09131b99 100%),url('/media/cyberpunk-fps.png') 58% 42% / cover no-repeat; }
+.builder-workspace .fps-card :is(.fps-game-mark b,.fps-chip,.fps-placeholder) { color:#edf5ff; }
+body:has(.builder-workspace) .three-background { opacity:.18; }
+:root .builder-workspace,
+:root .builder-workspace :is(.panel,.preview-panel,.preview,.preview-toolbar,.component-entry,.component-entry-icon,.summary .head,.status) {
+  background:transparent; box-shadow:none; backdrop-filter:none;
+}
+:root .builder-workspace :is(.panel,.preview-panel,.preview,.preview-toolbar) { border-color:transparent; }
+:root .builder-workspace .preview::after { display:none; }
+:root[data-theme] .builder-workspace aside.panel.summary { border-color:transparent; background:transparent; box-shadow:none; }
+:root .builder-workspace .component-entry.is-active { background:#8a9a7018; }
+:root[data-theme='light'] .builder-workspace :is(.component-entry-label,.component-panel-hint,.note,.metric,.row) { color:#35332e; }
+@media (max-width:520px) {
+  .builder-titlebar h1 { font-size:22px; }
+  .builder-titlebar p { display:none; }
+  .builder-workspace .component-entry { min-height:62px; }
+}
+.preview-loading button { pointer-events:auto; cursor:pointer; }

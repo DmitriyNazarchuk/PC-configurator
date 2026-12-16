@@ -54,7 +54,7 @@ export function ComponentList({
   );
 }
 
-export function PCPreviewStage({ canvasRef, preview, selectedCase, t }) {
+export function PCPreviewStage({ canvasRef, preview, selectedCase, onChooseCase, t }) {
   return (
     <section className="panel preview-panel" aria-label={t('canvasLabel')}>
       <div className="preview-toolbar">
@@ -75,7 +75,15 @@ export function PCPreviewStage({ canvasRef, preview, selectedCase, t }) {
             role="status"
             aria-live="polite"
           >
+            {!selectedCase && (
+              <span className="preview-empty-art" aria-hidden="true"><PartIcon name="case" /></span>
+            )}
             {preview.messageKey ? t(preview.messageKey, preview.messageParams) : ''}
+            {!selectedCase && (
+              <button type="button" className="btn primary" onClick={onChooseCase}>
+                {t('chooseCase')}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -137,7 +145,6 @@ export function BuildSummary({
           </div>
           <div className="fps-card-label">
             <strong>{t('fpsEstimateTitle')}</strong>
-            <small>{t('cyberpunk2077')}</small>
           </div>
           <span className="fps-chip">FPS</span>
         </div>

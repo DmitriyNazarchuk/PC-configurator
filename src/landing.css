@@ -395,3 +395,13 @@
   .build-card-copy strong { font-size:11px; }
   .build-card-copy i { font-size:8px; }
 }
+
+/* Phones: headline, then the animation, then the text and button. */
+@media (max-width:640px) {
+  .landing-hero { grid-template-columns:minmax(0,1fr); }
+  .hero-copy { display:contents; }
+  .hero-copy > * { justify-self:start; }
+  .hero-copy .landing-eyebrow { order:-3; margin-top:28px; }
+  .hero-copy h1 { order:-2; }
+  .landing-hero .exploded-pc { order:-1; }
+}

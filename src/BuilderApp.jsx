@@ -83,7 +83,7 @@ export default function BuilderApp() {
     caseModels.models?.[selectedCase?.slug] ||
     caseModels.models?.[String(selectedCase?.id)];
   const preview = useCasePreview(previewCanvasRef, selectedCase, modelUrl);
-  const setupFee = SETUP_FEE_GBP;
+  const setupFee = selectedParts.length ? SETUP_FEE_GBP : 0;
   const compatibility = state.check?.compatibility;
   const invalidSlots = new Set(compatibility?.invalidSlots || []);
   const total =
@@ -272,6 +272,7 @@ export default function BuilderApp() {
           canvasRef={previewCanvasRef}
           preview={preview}
           selectedCase={selectedCase}
+          onChooseCase={() => openPicker('case')}
           t={t}
         />
 
