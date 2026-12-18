@@ -12,12 +12,11 @@ import {
 } from './components/BuilderComponents.jsx';
 import { builderActions, createSharedBuild, loadCatalog } from './store/builderStore.js';
 import { useBuildCheck } from './hooks/useBuildCheck.js';
-import { useCasePreview } from './hooks/useCasePreview.js';
+import { useAssemblyPreview } from './hooks/useAssemblyPreview.js';
 import { usePersistedBuild } from './hooks/usePersistedBuild.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { useSlotOptions } from './hooks/useSlotOptions.js';
 import { createTranslator, translateMessage } from './i18n.js';
-import caseModels from './case-models.json';
 
 function PreferenceToggle({ label, value, onChange }) {
   return (
@@ -78,11 +77,14 @@ export default function BuilderApp() {
     [productsById, state.selected],
   );
   const selectedCase = productsById.get(state.selected.case);
-  const modelUrl =
-    selectedCase?.modelUrl ||
-    caseModels.models?.[selectedCase?.slug] ||
-    caseModels.models?.[String(selectedCase?.id)];
-  const preview = useCasePreview(previewCanvasRef, selectedCase, modelUrl);
+  const assemblyParts = useMemo(
+    () =>
+      Object.fromEntries(
+        COMPONENTS.map(({ id }) => [id, selectedCase ? productsById.get(state.selected[id]) || null : null]),
+      ),
+    [productsById, selectedCase, state.selected],
+  );
+  const previewStatus = useAssemblyPreview(previewCanvasRef, assemblyParts);
   const setupFee = selectedParts.length ? SETUP_FEE_GBP : 0;
   const compatibility = state.check?.compatibility;
   const invalidSlots = new Set(compatibility?.invalidSlots || []);
@@ -270,9 +272,11 @@ export default function BuilderApp() {
 
         <PCPreviewStage
           canvasRef={previewCanvasRef}
-          preview={preview}
+          status={previewStatus}
           selectedCase={selectedCase}
-          onChooseCase={() => openPicker('case')}
+          categories={categories}
+          selectedParts={selectedParts}
+          onOpen={openPicker}
           t={t}
         />
 

@@ -134,6 +134,10 @@ const messages = {
     previewLoading: 'Loading 3D model · {loaded} MB{total}{progress}',
     previewLoadError: 'Could not load this 3D model.',
     previewViewerError: 'Could not start the 3D viewer. Reload the page.',
+    previewNextStep: 'Next: {part}',
+    previewComplete: 'Build complete',
+    previewAssembled: 'Assembled {count}/{total}',
+    previewInstalled: 'installed',
   },
   sl: {
     documentTitle: 'BuildLab — konfigurator računalnikov',
@@ -271,6 +275,10 @@ const messages = {
     previewLoading: 'Nalaganje 3D-modela · {loaded} MB{total}{progress}',
     previewLoadError: 'Tega 3D-modela ni bilo mogoče naložiti.',
     previewViewerError: '3D-pregledovalnika ni bilo mogoče zagnati. Znova naloži stran.',
+    previewNextStep: 'Naprej: {part}',
+    previewComplete: 'Sestava je končana',
+    previewAssembled: 'Sestavljeno {count}/{total}',
+    previewInstalled: 'nameščeno',
   },
 };
 

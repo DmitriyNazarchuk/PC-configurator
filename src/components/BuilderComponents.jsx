@@ -54,41 +54,113 @@ export function ComponentList({
   );
 }
 
-export function PCPreviewStage({ canvasRef, preview, selectedCase, onChooseCase, t }) {
+// Line drawing of an empty glass-panel tower: shows where the build will appear.
+function EmptyCaseArt() {
+  return (
+    <svg className="preview-empty-art" viewBox="0 0 180 180" aria-hidden="true">
+      <ellipse className="pea-shadow" cx="92" cy="160" rx="62" ry="7" />
+      {/* top and front faces */}
+      <path className="pea-face" d="M44 30 L112 30 L136 18 L68 18 Z" />
+      <path className="pea-face" d="M112 30 L136 18 L136 140 L112 152 Z" />
+      {/* glass side */}
+      <rect className="pea-glass" x="44" y="30" width="68" height="122" rx="4" />
+      <path className="pea-glint" d="M56 44 L70 44 L56 70 Z" />
+      {/* motherboard ghost and shroud */}
+      <rect className="pea-dash" x="52" y="40" width="40" height="56" rx="2" />
+      <path className="pea-line" d="M50 118 H106" />
+      {/* front fans */}
+      <g className="pea-fan">
+        <circle cx="124" cy="44" r="8.5" /><circle cx="124" cy="44" r="2.5" />
+        <circle cx="124" cy="72" r="8.5" /><circle cx="124" cy="72" r="2.5" />
+        <circle cx="124" cy="100" r="8.5" /><circle cx="124" cy="100" r="2.5" />
+      </g>
+      {/* feet */}
+      <path className="pea-line" d="M50 156 H60 M96 156 H106" />
+      {/* plus badge */}
+      <circle className="pea-badge" cx="140" cy="142" r="15" />
+      <path className="pea-plus" d="M140 135 V149 M133 142 H147" />
+    </svg>
+  );
+}
+
+export function PCPreviewStage({
+  canvasRef,
+  status,
+  selectedCase,
+  categories,
+  selectedParts,
+  onOpen,
+  t,
+}) {
+  const installed = new Set(selectedParts.map((product) => product.category));
+  const nextCategory = categories.find(({ id }) => !installed.has(id));
+  const showOverlay = !selectedCase || status === 'error';
+  const ready = status === 'ready' && Boolean(selectedCase);
+
   return (
     <section className="panel preview-panel" aria-label={t('canvasLabel')}>
       <div className="preview-toolbar">
         <div className="preview-model-label">
-          <span className={`model-status ${preview.status === 'ready' ? 'is-ready' : ''}`} />
+          <span className={`model-status ${ready ? 'is-ready' : ''}`} />
           <div>
             <small>{t('livePreview')}</small>
             <strong>{selectedCase?.name || t('chooseCase')}</strong>
           </div>
         </div>
+        {selectedCase && (
+          nextCategory ? (
+            <button type="button" className="btn primary preview-next" onClick={() => onOpen(nextCategory.id)}>
+              <PartIcon name={nextCategory.id} />
+              {t('previewNextStep', { part: nextCategory.label })}
+            </button>
+          ) : (
+            <span className="preview-complete">✓ {t('previewComplete')}</span>
+          )
+        )}
       </div>
-      <div className={`preview ${preview.status === 'ready' ? 'is-ready' : ''}`}>
+      <div className={`preview ${ready ? 'is-ready' : ''}`}>
         <div className="preview-ambient" />
         <canvas id="pc-preview-canvas" ref={canvasRef} aria-label={t('canvasLabel')} />
-        {preview.status !== 'ready' && (
-          <div
-            className={`preview-loading ${preview.status === 'loading' ? 'is-loading' : ''}`}
-            role="status"
-            aria-live="polite"
-          >
-            {!selectedCase && (
-              <span className="preview-empty-art" aria-hidden="true"><PartIcon name="case" /></span>
-            )}
-            {preview.messageKey ? t(preview.messageKey, preview.messageParams) : ''}
-            {!selectedCase && (
-              <button type="button" className="btn primary" onClick={onChooseCase}>
-                {t('chooseCase')}
-              </button>
+        {showOverlay && (
+          <div className="preview-loading" role="status" aria-live="polite">
+            {status === 'error' ? (
+              t('previewViewerError')
+            ) : (
+              <>
+                <EmptyCaseArt />
+                {t('previewChooseCase')}
+                <button type="button" className="btn primary" onClick={() => onOpen('case')}>
+                  {t('chooseCase')}
+                </button>
+              </>
             )}
           </div>
         )}
       </div>
       <div className="preview-footer">
-        <span><i /> {selectedCase?.previewable === false ? t('previewNoModel') : t('pcCaseModel')}</span>
+        <div className="assembly-steps" role="list" aria-label={t('previewAssembled', { count: installed.size, total: categories.length })}>
+          {categories.map(({ id, label }) => {
+            const done = installed.has(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                role="listitem"
+                className={`assembly-step ${done ? 'is-done' : ''} ${nextCategory?.id === id && selectedCase ? 'is-next' : ''}`}
+                title={label}
+                aria-label={`${label}: ${done ? t('previewInstalled') : t('chooseComponent')}`}
+                disabled={id !== 'case' && !selectedCase}
+                onClick={() => onOpen(id)}
+              >
+                <PartIcon name={id} />
+              </button>
+            );
+          })}
+        </div>
+        <span className="assembly-count">
+          {t('previewAssembled', { count: installed.size, total: categories.length })}
+          {ready ? ` · ${t('previewControls')}` : ''}
+        </span>
       </div>
     </section>
   );
