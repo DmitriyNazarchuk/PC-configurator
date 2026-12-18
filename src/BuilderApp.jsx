@@ -186,6 +186,12 @@ export default function BuilderApp() {
             build<span>lab</span>
           </span>
         </a>
+        <nav className="top-nav" aria-label={t('mainNavigation')}>
+          <a href="/builder" aria-current="page">
+            {t('navBuilder')}
+          </a>
+          <a href="/builds">{t('navBuilds')}</a>
+        </nav>
         <div className="top-right">
           <div className="preference-controls">
             <button

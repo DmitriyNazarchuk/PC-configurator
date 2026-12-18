@@ -1,38 +1,38 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
+import SiteHeader from './components/SiteHeader.jsx';
+import { getCuratedBuilds } from './curatedBuilds.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { createTranslator } from './i18n.js';
 import './landing.css';
+import './builds.css';
 
-function Preferences({ t, language, theme, updatePreference }) {
+const LANDING_BUILDS = ['starter-1080p', 'midnight-1440p', 'hydro-flagship'];
+
+function LandingBuildCard({ build, index, t }) {
+  const [mode, setMode] = useState('photo');
   return (
-    <div className="landing-preferences" aria-label={t('preferences')}>
-      <button
-        type="button"
-        className="theme-icon-button"
-        aria-label={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
-        title={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
-        onClick={() => updatePreference('theme', theme === 'dark' ? 'light' : 'dark')}
+    <div className="preview-card-wrap" style={{ '--accent': build.accent }}>
+      <a
+        className="build-card-photo build-card-model"
+        href={build.href}
+        style={{ '--accent': build.accent }}
       >
-        {theme === 'dark' ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="3.5" />
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
-            <path d="M16 3v4m-2-2h4" />
-          </svg>
-        )}
-      </button>
-      <button
-        type="button"
-        className="preference-toggle"
-        aria-label={`${t('language')}: ${language.toUpperCase()}`}
-        onClick={() => updatePreference('language', language === 'en' ? 'sl' : 'en')}
-      >
-        {language.toUpperCase()}
-      </button>
+        <BuildModel
+          build={build}
+          mode={mode}
+          t={t}
+          label={t('buildModelLabel', { name: build.name })}
+        />
+        <span className="build-card-copy">
+          <small>
+            {String(index + 1).padStart(2, '0')} / {build.tier}
+          </small>
+          <strong>{build.name}</strong>
+          <i>{build.tagline}</i>
+        </span>
+      </a>
+      <PreviewToggle mode={mode} onChange={setMode} t={t} />
     </div>
   );
 }
@@ -71,8 +71,13 @@ function HeroVideo({ t }) {
 
 export default function LandingPage() {
   const { preferences, updatePreference } = usePreferences();
-  const { language, theme } = preferences;
+  const { language } = preferences;
   const t = useMemo(() => createTranslator(language), [language]);
+  // The landing shows three builds across the price range; /builds lists them all.
+  const builds = useMemo(
+    () => getCuratedBuilds(language).filter((build) => LANDING_BUILDS.includes(build.id)),
+    [language],
+  );
 
   useEffect(() => {
     document.title = t('landingTitle');
@@ -80,39 +85,33 @@ export default function LandingPage() {
 
   return (
     <main className="landing-page">
-      <header className="top landing-header">
-        <a className="brand landing-brand" href="/" aria-label={t('homeLabel')}>
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
-              <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" />
-            </svg>
-          </span>
-          <span className="brand-word">build<span>lab</span></span>
-        </a>
-        <nav className="landing-nav" aria-label={t('mainNavigation')}>
-          <a href="/builder">{t('navBuilder')}</a>
-        </nav>
-        <div className="landing-actions">
-          <Preferences
-            t={t}
-            language={language}
-            theme={theme}
-            updatePreference={updatePreference}
-          />
-          <a className="landing-cta small" href="/builder">{t('navStart')}</a>
-        </div>
-      </header>
+      <SiteHeader
+        t={t}
+        preferences={preferences}
+        updatePreference={updatePreference}
+        active="home"
+      />
 
       <section className="landing-hero" id="builder">
         <div className="hero-copy">
-          <p className="landing-eyebrow"><span /> {t('landingEyebrow')}</p>
+          <p className="landing-eyebrow">
+            <span /> {t('landingEyebrow')}
+          </p>
           <h1>{t('landingHeadline')}</h1>
           <p className="landing-lede">{t('landingLede')}</p>
           <div className="landing-features" id="features">
-            <span><i className="feature-dot cyan" />{t('landingFeatureCompatibility')}</span>
-            <span><i className="feature-dot violet" />{t('landingFeaturePreview')}</span>
-            <span><i className="feature-dot lime" />{t('landingFeaturePower')}</span>
+            <span>
+              <i className="feature-dot cyan" />
+              {t('landingFeatureCompatibility')}
+            </span>
+            <span>
+              <i className="feature-dot violet" />
+              {t('landingFeaturePreview')}
+            </span>
+            <span>
+              <i className="feature-dot lime" />
+              {t('landingFeaturePower')}
+            </span>
           </div>
           <a className="landing-cta" href="/builder">
             {t('startBuilding')} <span aria-hidden="true">↗</span>
@@ -121,42 +120,44 @@ export default function LandingPage() {
         </div>
         <HeroVideo t={t} />
         <div className="hero-bottomline">
-          <span>{t('landingLineLeft')}</span><span>{t('precisionPiece')}</span>
+          <span>{t('landingLineLeft')}</span>
+          <span>{t('precisionPiece')}</span>
         </div>
       </section>
 
       <section className="landing-builds" id="builds">
         <div className="builds-intro">
-          <p className="landing-eyebrow"><span /> {t('buildsEyebrow')}</p>
+          <p className="landing-eyebrow">
+            <span /> {t('buildsEyebrow')}
+          </p>
           <h2>{t('buildsTitle')}</h2>
           <p>{t('buildsDescription')}</p>
-          <a href="/builder" className="text-link">{t('startFromScratch')} <span aria-hidden="true">→</span></a>
+          <a href="/builds" className="text-link">
+            {t('browseBuilds')} <span aria-hidden="true">→</span>
+          </a>
+          <a href="/builder" className="text-link text-link-muted">
+            {t('startFromScratch')} <span aria-hidden="true">→</span>
+          </a>
         </div>
-        <div className="builds-preview" aria-label={t('buildsComingSoon')}>
+        <div className="builds-preview">
           <div className="builds-preview-top">
-            <span>{t('curatedBuilds')}</span><span>{t('comingSoonBadge')}</span>
+            <span>{t('curatedBuilds')}</span>
+            <a href="/builds">{t('viewAll')} →</a>
           </div>
           <div className="builds-cards">
-            <div className="build-card-photo">
-              <img src="/media/build-red.avif" alt={t('buildPhotoGaming')} />
-              <span className="build-card-copy"><small>01 / CONCEPT</small><strong>{t('buildPhotoGaming')}</strong><i>{t('buildPhotoGamingDetail')}</i></span>
-            </div>
-            <div className="build-card-photo">
-              <img src="/media/build-green.avif" alt={t('buildPhotoGreen')} />
-              <span className="build-card-copy"><small>02 / CONCEPT</small><strong>{t('buildPhotoGreen')}</strong><i>{t('buildPhotoGreenDetail')}</i></span>
-            </div>
-            <div className="build-card-photo">
-              <img src="/media/build-white.avif" alt={t('buildPhotoWhite')} />
-              <span className="build-card-copy"><small>03 / CONCEPT</small><strong>{t('buildPhotoWhite')}</strong><i>{t('buildPhotoWhiteDetail')}</i></span>
-            </div>
+            {builds.map((build, index) => (
+              <LandingBuildCard key={build.id} build={build} index={index} t={t} />
+            ))}
           </div>
-          <p>{t('buildsComingSoon')}</p>
+          <p>{t('landingBuildsNote')}</p>
         </div>
       </section>
 
       <section className="landing-bottom">
         <span>{t('landingBottomLine')}</span>
-        <a href="/builder">{t('startBuilding')} <span aria-hidden="true">→</span></a>
+        <a href="/builder">
+          {t('startBuilding')} <span aria-hidden="true">→</span>
+        </a>
       </section>
     </main>
   );

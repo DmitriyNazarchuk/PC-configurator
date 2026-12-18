@@ -1,6 +1,20 @@
 {
   "rewrites": [
-    { "source": "/builder", "destination": "/index.html" },
-    { "source": "/builder/:path*", "destination": "/index.html" }
+    {
+      "source": "/builder",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/builder/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/builds",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/build/:id",
+      "destination": "/index.html"
+    }
   ]
 }

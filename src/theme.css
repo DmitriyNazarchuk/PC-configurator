@@ -2018,3 +2018,14 @@ body:has(.builder-workspace) .network-background { opacity:.18; }
   .option-art { grid-row:1 / span 2; align-self:center; }
   .option-price-block { grid-column:2; grid-row:2; justify-items:start; display:flex; align-items:baseline; gap:8px; }
 }
+
+/* Builder header navigation, matching the landing and builds pages. */
+.top-nav { display:flex; align-items:center; gap:clamp(18px,3vw,42px); font-size:12px; font-weight:600; }
+.top-nav a { color:var(--muted); text-decoration:none; transition:color 180ms ease; }
+.top-nav a:hover { color:var(--lime); }
+.top-nav a[aria-current='page'] { color:var(--text); }
+.top-nav a[aria-current='page']::after { display:block; height:2px; margin-top:4px; border-radius:2px; background:var(--lime); content:''; }
+@media (max-width:640px) {
+  .top-nav { gap:12px; margin-left:auto; font-size:11px; }
+  .top-nav a[aria-current='page'] { display:none; }
+}

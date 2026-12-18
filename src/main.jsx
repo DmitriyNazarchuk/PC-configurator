@@ -8,14 +8,28 @@ import { store } from './store/builderStore.js';
 import './style.css';
 import './theme.css';
 
-const isBuilder =
-  window.location.pathname.startsWith('/builder') ||
-  new URLSearchParams(window.location.hash.slice(1)).has('build');
+const BuildsPage = React.lazy(() => import('./BuildsPage.jsx'));
+const BuildDetailPage = React.lazy(() => import('./BuildDetailPage.jsx'));
+
+function pickPage() {
+  const { pathname, hash } = window.location;
+  if (pathname.startsWith('/builder') || new URLSearchParams(hash.slice(1)).has('build')) {
+    return BuilderApp;
+  }
+  if (/^\/builds\/?$/.test(pathname)) return BuildsPage;
+  if (pathname.startsWith('/build/')) return BuildDetailPage;
+  return LandingPage;
+}
+
+const Page = pickPage();
 
 function App() {
   useBackgroundScene();
-  const Page = isBuilder ? BuilderApp : LandingPage;
-  return <Page />;
+  return (
+    <React.Suspense fallback={null}>
+      <Page />
+    </React.Suspense>
+  );
 }
 
 createRoot(document.getElementById('root')).render(
