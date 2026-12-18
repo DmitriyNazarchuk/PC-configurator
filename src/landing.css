@@ -328,7 +328,7 @@
 .landing-caption { color:#8195a9; }
 :root[data-theme='light'] .landing-caption { color:#53677b; }
 .landing-builds { border-color:#88b2cc24; }
-.builds-intro h2 { font-size:clamp(30px,3.2vw,44px); }
+.builds-intro h2 { font-size:clamp(30px,3.2vw,44px); line-height:1.12; text-wrap:balance; }
 .builds-intro .landing-eyebrow { color:#98b0c2; }
 .builds-preview {
   border-color:#7298b32e;

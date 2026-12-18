@@ -113,10 +113,10 @@
   background: var(--bg);
   color: var(--text);
 }
-:root[data-theme='light'] .three-background {
+:root[data-theme='light'] .network-background {
   opacity: 0.72;
 }
-.three-background {
+.network-background {
   transition: opacity 380ms ease;
 }
 :root[data-theme='light'] .panel {
@@ -575,7 +575,7 @@ body {
     radial-gradient(ellipse at 10% 76%, #a59bdc20, transparent 34%),
     linear-gradient(145deg, #eef2f6, #e4ebf1 58%, #edf1f5);
 }
-.three-background { display: none !important; }
+.network-background { display: none !important; }
 .app { max-width: 1680px; padding: 0 clamp(16px, 2.4vw, 38px) 28px; }
 .top {
   position: relative;
@@ -754,7 +754,7 @@ body {
 .metric { border-color:#8baabe2a; color:var(--muted); }
 .metric b { color:var(--text); }
 .note { border-color:#8baabe22; color:var(--muted); }
-.fps-card { border-color:#537a8c66; background:linear-gradient(90deg,#08121beb 0%,#09131bc7 58%,#09131b9e 100%),url('/media/cyberpunk-fps.png') 58% 42% / cover no-repeat; }
+.fps-card { border-color:#537a8c66; background:linear-gradient(90deg,#08121beb 0%,#09131bc7 58%,#09131b9e 100%),url('/media/cyberpunk-fps.webp') 58% 42% / cover no-repeat; }
 :root[data-theme='light'] .fps-card { color:#edf5ff; }
 :root[data-theme='light'] .fps-card-label small,
 :root[data-theme='light'] .fps-note,
@@ -885,8 +885,8 @@ body {
     radial-gradient(ellipse at 8% 76%, #c8d3ad33, transparent 34%),
     linear-gradient(145deg, #edf1e9, #e2e8de 58%, #edf0e9);
 }
-.three-background { display:block !important; opacity:.72; }
-:root[data-theme='light'] .three-background { opacity:.46; }
+.network-background { display:block !important; opacity:.72; }
+:root[data-theme='light'] .network-background { opacity:.46; }
 .top {
   border-color:#d6dfc316;
   background:rgba(12, 14, 12, .32);
@@ -1011,7 +1011,7 @@ body {
     radial-gradient(ellipse at 8% 76%,#a79c8f19,transparent 34%),
     linear-gradient(145deg,#f1f0eb,#e9e7e1 58%,#f0efea);
 }
-:root[data-theme='light'] .three-background { opacity:.28; }
+:root[data-theme='light'] .network-background { opacity:.28; }
 .app {
   display:flex;
   width:min(1540px,100%);
@@ -1602,7 +1602,7 @@ body {
   .app { padding-inline:18px; }
   .builder-workspace {
     grid-template-columns:minmax(0,1fr);
-    grid-template-rows:auto minmax(360px,58vh) auto;
+    grid-template-rows:auto auto auto;
     grid-template-areas:"components" "preview" "summary";
     gap:16px;
   }
@@ -1768,7 +1768,7 @@ body {
 }
 
 /* Keep the particle network visible over the light canvas without overpowering text. */
-:root[data-theme='light'] .three-background { opacity:.82; }
+:root[data-theme='light'] .network-background { opacity:.82; }
 
 /* Strengthen separators and selected states in the light configurator. */
 :root[data-theme='light'] {
@@ -1931,9 +1931,11 @@ body { overflow-x:clip; }
 .builder-workspace .component-entry-label,
 .builder-workspace .summary .note { font-size:12px; }
 .builder-workspace .component-entry.is-locked { opacity:.75; }
-.builder-workspace .fps-card { background:linear-gradient(90deg,#08121bf5 0%,#09131be6 65%,#09131b99 100%),url('/media/cyberpunk-fps.png') 58% 42% / cover no-repeat; }
+.builder-workspace .component-entry.is-locked { cursor:not-allowed; }
+.lock-glyph { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; opacity:.7; vertical-align:middle; }
+.builder-workspace .fps-card { background:linear-gradient(90deg,#08121bf5 0%,#09131be6 65%,#09131b99 100%),url('/media/cyberpunk-fps.webp') 58% 42% / cover no-repeat; }
 .builder-workspace .fps-card :is(.fps-game-mark b,.fps-chip,.fps-placeholder) { color:#edf5ff; }
-body:has(.builder-workspace) .three-background { opacity:.18; }
+body:has(.builder-workspace) .network-background { opacity:.18; }
 :root .builder-workspace,
 :root .builder-workspace :is(.panel,.preview-panel,.preview,.preview-toolbar,.component-entry,.component-entry-icon,.summary .head,.status) {
   background:transparent; box-shadow:none; backdrop-filter:none;
@@ -1950,21 +1952,69 @@ body:has(.builder-workspace) .three-background { opacity:.18; }
 }
 .preview-loading button { pointer-events:auto; cursor:pointer; }
 
-/* Step-by-step 3D assembly */
-.preview-next { display:inline-flex; align-items:center; gap:7px; flex:none; min-height:34px; padding:0 13px; font-size:11px; white-space:nowrap; }
-.preview-next svg { width:15px; height:15px; }
-.preview-complete { flex:none; color:#7ce6a0; font-size:11px; letter-spacing:.04em; }
+/* Step-by-step 3D assembly: explode toggle in the toolbar, progress and next step in the footer. */
+.preview-explode {
+  display:inline-flex; align-items:center; gap:8px; flex:none; min-height:34px; padding:0 13px;
+  border:1px solid var(--line); border-radius:8px; background:color-mix(in srgb, var(--text) 4%, transparent);
+  color:var(--text); font:inherit; font-size:11px; font-weight:600; letter-spacing:.02em; cursor:pointer;
+  transition:border-color .2s, background .2s, color .2s;
+}
+.preview-explode:hover { border-color:var(--lime); }
+.preview-explode.is-active { border-color:var(--lime); background:color-mix(in srgb, var(--lime) 14%, transparent); }
+.preview-explode:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+.explode-glyph { width:15px; height:15px; fill:currentColor; }
+.explode-glyph rect { transition:x .3s ease, y .3s ease; }
+.preview-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.assembly-progress { display:grid; flex:1; min-width:0; gap:7px; }
+.assembly-count { color:var(--text); font-size:11px; font-weight:600; }
+.assembly-count small { color:var(--muted); font-size:10px; font-weight:400; }
+.assembly-bar { position:relative; display:block; height:3px; max-width:260px; overflow:hidden; border-radius:3px; background:color-mix(in srgb, var(--text) 10%, transparent); }
+.assembly-bar i { position:absolute; inset:0; width:auto; height:auto; margin:0; border-radius:inherit; background:var(--lime); transform-origin:left; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+.preview-next { display:inline-flex; align-items:center; gap:8px; flex:none; min-height:38px; padding:0 16px; font-size:12px; white-space:nowrap; }
+.preview-next svg { width:16px; height:16px; }
+.preview-complete { flex:none; color:#7ce6a0; font-size:12px; letter-spacing:.04em; }
 :root[data-theme='light'] .preview-complete { color:#2f7a4f; }
-.preview-footer { align-items:center; }
-.assembly-steps { display:flex; flex-wrap:wrap; gap:6px; }
-.assembly-step { display:grid; place-items:center; width:28px; height:28px; padding:0; border:1px solid #93b4cf2e; border-radius:7px; background:transparent; color:var(--muted); cursor:pointer; transition:border-color .2s, color .2s, background .2s, transform .2s; }
-.assembly-step svg { width:15px; height:15px; }
-.assembly-step:hover:not(:disabled) { border-color:var(--cyan); color:var(--text); transform:translateY(-1px); }
-.assembly-step:disabled { cursor:not-allowed; opacity:.4; }
-.assembly-step.is-done { border-color:#7ce6a066; background:#7ce6a01a; color:#7ce6a0; }
-:root[data-theme='light'] .assembly-step.is-done { border-color:#2f7a4f55; background:#2f7a4f14; color:#2f7a4f; }
-.assembly-step.is-next { border-style:dashed; border-color:var(--cyan); color:var(--text); animation:assembly-pulse 1.8s ease-in-out infinite; }
-.assembly-count { text-align:right; }
-@keyframes assembly-pulse { 50% { box-shadow:0 0 0 3px #54d9f422; } }
-@media (prefers-reduced-motion: reduce) { .assembly-step.is-next { animation:none; } }
-@media (max-width:640px) { .preview-footer { align-items:flex-start; } .assembly-count { text-align:left; } }
+@media (max-width:640px) {
+  .preview-footer { flex-direction:column; align-items:stretch; gap:12px; }
+  .assembly-bar { max-width:none; }
+  .preview-next { justify-content:center; }
+  .assembly-count small { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { .assembly-bar i, .explode-glyph rect { transition:none; } }
+
+/* Product thumbnails in the picker (rendered from the 3D models). */
+.option-table-head,
+.option,
+:root[data-theme='light'] .option { grid-template-columns:88px minmax(0,1fr) clamp(120px,13vw,180px) 112px 150px; }
+.option-art,
+:root[data-theme='light'] .option-art {
+  position:relative;
+  width:88px;
+  height:88px;
+  min-height:88px;
+  border:1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius:10px;
+  background:radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--lime) 9%, transparent), transparent 70%), color-mix(in srgb, var(--text) 3%, transparent);
+  overflow:hidden;
+}
+.option-art img { width:100%; height:100%; object-fit:contain; animation:thumb-in .35s ease both; }
+.option:hover .option-art img { transform:scale(1.06); }
+.option-art img { transition:transform .25s ease; }
+.option-selected .option-art { border-color:color-mix(in srgb, var(--lime) 55%, transparent); }
+@keyframes thumb-in { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .option-art img { animation:none; transition:none; } }
+@media (max-width:760px) {
+  .option,
+  :root[data-theme='light'] .option { grid-template-columns:64px minmax(0,1fr) auto; }
+  .option-art,
+  :root[data-theme='light'] .option-art { width:64px; height:64px; min-height:64px; border-radius:8px; }
+}
+
+/* Picker rows never shrink inside the scrolling list; narrow phones stack price under the name. */
+.options > .option { flex-shrink:0; }
+@media (max-width:520px) {
+  .option,
+  :root[data-theme='light'] .option { grid-template-columns:64px minmax(0,1fr); grid-template-rows:auto auto; row-gap:6px; align-items:start; }
+  .option-art { grid-row:1 / span 2; align-self:center; }
+  .option-price-block { grid-column:2; grid-row:2; justify-items:start; display:flex; align-items:baseline; gap:8px; }
+}

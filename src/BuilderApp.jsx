@@ -84,7 +84,7 @@ export default function BuilderApp() {
       ),
     [productsById, selectedCase, state.selected],
   );
-  const previewStatus = useAssemblyPreview(previewCanvasRef, assemblyParts);
+  const preview = useAssemblyPreview(previewCanvasRef, assemblyParts);
   const setupFee = selectedParts.length ? SETUP_FEE_GBP : 0;
   const compatibility = state.check?.compatibility;
   const invalidSlots = new Set(compatibility?.invalidSlots || []);
@@ -272,7 +272,9 @@ export default function BuilderApp() {
 
         <PCPreviewStage
           canvasRef={previewCanvasRef}
-          status={previewStatus}
+          status={preview.status}
+          exploded={preview.exploded}
+          onExplodedChange={preview.setExploded}
           selectedCase={selectedCase}
           categories={categories}
           selectedParts={selectedParts}

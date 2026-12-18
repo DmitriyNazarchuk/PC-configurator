@@ -481,7 +481,7 @@ select {
   border-radius: 9px;
   background:
     linear-gradient(90deg, #0b0e0df2 0%, #0b0e0dcf 48%, #0b0e0d9c 100%),
-    url('/media/cyberpunk-fps.png') 58% 42% / cover no-repeat;
+    url('/media/cyberpunk-fps.webp') 58% 42% / cover no-repeat;
   color: #e9eee7;
 }
 .fps-card-header {
@@ -1033,7 +1033,7 @@ body {
   position: relative;
   z-index: 1;
 }
-.three-background {
+.network-background {
   position: fixed;
   inset: 0;
   width: 100vw;

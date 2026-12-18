@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Mounts the procedural 3D assembly once and feeds it the selected parts.
 // Each part is a separate object in the scene; changing one only rebuilds that part.
 export function useAssemblyPreview(canvasRef, parts) {
   const [status, setStatus] = useState('loading');
+  const [exploded, setExplodedState] = useState(false);
   const controllerRef = useRef(null);
   const partsRef = useRef(parts);
   partsRef.current = parts;
@@ -48,5 +49,10 @@ export function useAssemblyPreview(canvasRef, parts) {
     controllerRef.current?.update(partsRef.current);
   }, [partsKey]);
 
-  return status;
+  const setExploded = useCallback((value) => {
+    setExplodedState(value);
+    controllerRef.current?.setExploded(value);
+  }, []);
+
+  return { status, exploded, setExploded };
 }

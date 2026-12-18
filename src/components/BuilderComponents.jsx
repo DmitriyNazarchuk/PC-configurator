@@ -4,6 +4,7 @@ import { translateMessage } from '../i18n.js';
 import { getCyberpunkEstimate } from '../fpsEstimates.js';
 import demoProductMetrics from '../../data/demo-product-metrics.json';
 import PartIcon from './PartIcon.jsx';
+import { useProductThumbnails } from '../hooks/useProductThumbnails.js';
 
 export function ComponentList({
   categories,
@@ -44,13 +45,23 @@ export function ComponentList({
                   <span className="component-entry-label">{label}</span>
                   <strong>{product?.name || (locked ? t('locked') : t('chooseComponent'))}</strong>
                 </span>
-                <span className={`component-entry-state ${invalidSlots.has(id) ? 'is-warning' : ''}`} aria-hidden="true">{invalidSlots.has(id) ? '⚠' : product ? '●' : '＋'}</span>
+                <span className={`component-entry-state ${invalidSlots.has(id) ? 'is-warning' : ''}`} aria-hidden="true">{invalidSlots.has(id) ? '⚠' : product ? '●' : locked ? <LockGlyph /> : '＋'}</span>
               </button>
             </div>
           );
         })}
       </div>
     </section>
+  );
+}
+
+// Small padlock shown on steps that open once a case is chosen.
+function LockGlyph() {
+  return (
+    <svg className="lock-glyph" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+      <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
+    </svg>
   );
 }
 
@@ -86,6 +97,8 @@ function EmptyCaseArt() {
 export function PCPreviewStage({
   canvasRef,
   status,
+  exploded,
+  onExplodedChange,
   selectedCase,
   categories,
   selectedParts,
@@ -96,6 +109,8 @@ export function PCPreviewStage({
   const nextCategory = categories.find(({ id }) => !installed.has(id));
   const showOverlay = !selectedCase || status === 'error';
   const ready = status === 'ready' && Boolean(selectedCase);
+  const canExplode = ready && installed.size > 1;
+  const progress = installed.size / categories.length;
 
   return (
     <section className="panel preview-panel" aria-label={t('canvasLabel')}>
@@ -107,15 +122,16 @@ export function PCPreviewStage({
             <strong>{selectedCase?.name || t('chooseCase')}</strong>
           </div>
         </div>
-        {selectedCase && (
-          nextCategory ? (
-            <button type="button" className="btn primary preview-next" onClick={() => onOpen(nextCategory.id)}>
-              <PartIcon name={nextCategory.id} />
-              {t('previewNextStep', { part: nextCategory.label })}
-            </button>
-          ) : (
-            <span className="preview-complete">✓ {t('previewComplete')}</span>
-          )
+        {canExplode && (
+          <button
+            type="button"
+            className={`preview-explode ${exploded ? 'is-active' : ''}`}
+            aria-pressed={exploded}
+            onClick={() => onExplodedChange(!exploded)}
+          >
+            <ExplodeGlyph exploded={exploded} />
+            {exploded ? t('previewAssemble') : t('previewExplode')}
+          </button>
         )}
       </div>
       <div className={`preview ${ready ? 'is-ready' : ''}`}>
@@ -137,32 +153,44 @@ export function PCPreviewStage({
           </div>
         )}
       </div>
-      <div className="preview-footer">
-        <div className="assembly-steps" role="list" aria-label={t('previewAssembled', { count: installed.size, total: categories.length })}>
-          {categories.map(({ id, label }) => {
-            const done = installed.has(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                role="listitem"
-                className={`assembly-step ${done ? 'is-done' : ''} ${nextCategory?.id === id && selectedCase ? 'is-next' : ''}`}
-                title={label}
-                aria-label={`${label}: ${done ? t('previewInstalled') : t('chooseComponent')}`}
-                disabled={id !== 'case' && !selectedCase}
-                onClick={() => onOpen(id)}
-              >
-                <PartIcon name={id} />
-              </button>
-            );
-          })}
+      {selectedCase && (
+        <div className="preview-footer">
+          <div className="assembly-progress">
+            <span className="assembly-count">
+              {t('previewAssembled', { count: installed.size, total: categories.length })}
+              {ready ? <small> · {t('previewControls')}</small> : null}
+            </span>
+            <span className="assembly-bar" aria-hidden="true">
+              <i style={{ transform: `scaleX(${progress})` }} />
+            </span>
+          </div>
+          {nextCategory ? (
+            <button type="button" className="btn primary preview-next" onClick={() => onOpen(nextCategory.id)}>
+              <PartIcon name={nextCategory.id} />
+              {t('previewNextStep', { part: nextCategory.label })}
+              <span aria-hidden="true">→</span>
+            </button>
+          ) : (
+            <span className="preview-complete">✓ {t('previewComplete')}</span>
+          )}
         </div>
-        <span className="assembly-count">
-          {t('previewAssembled', { count: installed.size, total: categories.length })}
-          {ready ? ` · ${t('previewControls')}` : ''}
-        </span>
-      </div>
+      )}
     </section>
+  );
+}
+
+// Four squares that spread apart (take apart) or close up (put together).
+function ExplodeGlyph({ exploded }) {
+  const gap = exploded ? 1.5 : 3.5;
+  const size = 5;
+  const a = 8 - gap / 2 - size;
+  const b = 8 + gap / 2;
+  return (
+    <svg className="explode-glyph" viewBox="0 0 16 16" aria-hidden="true">
+      {[[a, a], [b, a], [a, b], [b, b]].map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={size} height={size} rx="1.2" />
+      ))}
+    </svg>
   );
 }
 
@@ -287,6 +315,7 @@ export function ComponentPicker({
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const title = category.label;
+  const thumbnails = useProductThumbnails(options);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -420,8 +449,12 @@ export function ComponentPicker({
                   }`}
                   onClick={() => onChoose(product.id)}
                 >
-                <span className="option-art">
-                  <PartIcon name={product.category} />
+                <span className={`option-art ${thumbnails[product.id] ? 'has-thumb' : ''}`}>
+                  {thumbnails[product.id] ? (
+                    <img src={thumbnails[product.id]} alt="" width="112" height="112" decoding="async" />
+                  ) : (
+                    <PartIcon name={product.category} />
+                  )}
                   <small>{product.brand}</small>
                 </span>
                 <span className="optcopy">

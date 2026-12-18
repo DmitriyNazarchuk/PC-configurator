@@ -138,6 +138,8 @@ const messages = {
     previewComplete: 'Build complete',
     previewAssembled: 'Assembled {count}/{total}',
     previewInstalled: 'installed',
+    previewExplode: 'Take apart',
+    previewAssemble: 'Put together',
   },
   sl: {
     documentTitle: 'BuildLab — konfigurator računalnikov',
@@ -279,6 +281,8 @@ const messages = {
     previewComplete: 'Sestava je končana',
     previewAssembled: 'Sestavljeno {count}/{total}',
     previewInstalled: 'nameščeno',
+    previewExplode: 'Razstavi',
+    previewAssemble: 'Sestavi',
   },
 };
 

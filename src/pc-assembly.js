@@ -117,6 +117,21 @@ const GPU_STYLES = {
 };
 
 const DURATION = 0.85;
+const EXPLODE_DURATION = 0.9;
+const EXPLODE_ZOOM = 1.3;
+// Phase offsets for the floating sway in the exploded view (the case itself stays still).
+const SWAY_PHASE = {
+  motherboard: 0,
+  boardGhost: 0,
+  cpu: 1.7,
+  cooler: 3.1,
+  ram: 4.4,
+  storage: 2.4,
+  gpu: 5.2,
+  psu: 0.9,
+};
+const reduceMotion =
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAGGER = 0.16;
 
 export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
@@ -200,6 +215,34 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
   let animationFrame = 0;
   let clockTime = 0;
   let lastFrame = performance.now();
+  // Exploded view: 0 = assembled, 1 = parts pulled out in front of the case.
+  const explode = { progress: 0, target: 0 };
+  // Camera framing applied for the exploded view, so the user's own orbit and zoom are kept.
+  const applied = { zoom: 1, focus: new THREE.Vector3() };
+  const explodeFocus = () =>
+    new THREE.Vector3(0.06, 0.03, ((currentStyle?.width ?? 0.24) / 2 + 0.1) * 0.55);
+  const explodeAmount = () => easeInOutCubic(explode.progress);
+  const explodeShift = (slot) => {
+    const amount = explodeAmount();
+    const shift = explodeOffset(slot, currentStyle).multiplyScalar(amount);
+    // Parts float gently while taken apart, each on its own rhythm.
+    const phase = SWAY_PHASE[slot];
+    if (phase !== undefined && amount > 0 && !reduceMotion) {
+      shift.y += Math.sin(clockTime * 1.3 + phase) * 0.006 * amount;
+    }
+    return shift;
+  };
+  const applySway = (entry) => {
+    const phase = SWAY_PHASE[entry.slot];
+    if (phase === undefined) return;
+    const amount = reduceMotion ? 0 : explodeAmount();
+    const t = clockTime + phase;
+    entry.group.rotation.set(
+      Math.sin(t * 0.9) * 0.035 * amount,
+      Math.sin(t * 0.7 + 1.3) * 0.05 * amount,
+      Math.sin(t * 1.1 + 2.1) * 0.03 * amount,
+    );
+  };
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -232,14 +275,20 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
 
     if (style) {
       floor.position.y = -style.height / 2 - 0.012;
-      controls.target.set(0, 0, 0);
+      applied.focus.copy(explodeFocus()).multiplyScalar(explodeAmount());
+      controls.target.copy(applied.focus);
       // Pull the camera back for bigger cases, keeping the user's viewing angle.
       if (caseProduct.id !== framedCaseId) {
         framedCaseId = caseProduct.id;
         const distance = Math.max(style.height, style.depth) * 2.5;
-        camera.position.setLength(distance);
+        applied.zoom = 1 + (EXPLODE_ZOOM - 1) * explodeAmount();
+        const offset = camera.position
+          .clone()
+          .sub(controls.target)
+          .setLength(distance * applied.zoom);
+        camera.position.copy(controls.target).add(offset);
         controls.minDistance = distance * 0.45;
-        controls.maxDistance = distance * 2.1;
+        controls.maxDistance = distance * 2.1 * EXPLODE_ZOOM;
       }
     }
 
@@ -386,16 +435,28 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
       }
       entry.group.visible = true;
       const k = easeOutCubic(Math.min(1, t));
-      entry.group.position.copy(anim.from).multiplyScalar(1 - k);
+      entry.group.position
+        .copy(anim.from)
+        .multiplyScalar(1 - k)
+        .add(explodeShift(entry.slot));
       const s = anim.scaleFrom + (1 - anim.scaleFrom) * easeOutBack(Math.min(1, t));
       entry.group.scale.setScalar(s);
       if (anim.fade) setGroupOpacity(entry.group, k);
       if (t >= 1) {
-        entry.group.position.set(0, 0, 0);
+        entry.group.position.copy(explodeShift(entry.slot));
         entry.group.scale.setScalar(1);
         if (anim.fade) setGroupOpacity(entry.group, 1, true);
         delete entry.group.userData.anim;
       }
+    }
+    // Parts at rest follow the exploded-view amount; cables hide while it is taken apart.
+    const amount = explodeAmount();
+    for (const entry of slots.values()) {
+      if (!entry.group.userData.anim) entry.group.position.copy(explodeShift(entry.slot));
+      applySway(entry);
+      if (entry.slot === 'cables' && !entry.group.userData.anim)
+        entry.group.visible = amount < 0.04;
+      if (entry.highlight) entry.highlight.position.copy(explodeShift(entry.slot));
     }
     for (const entry of slots.values()) {
       const helper = entry.highlight;
@@ -430,6 +491,29 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
     lastFrame = now;
     if (document.hidden) return;
     clockTime += delta;
+    if (explode.progress !== explode.target) {
+      const step = delta / EXPLODE_DURATION;
+      explode.progress =
+        explode.target > explode.progress
+          ? Math.min(explode.target, explode.progress + step)
+          : Math.max(explode.target, explode.progress - step);
+    }
+    {
+      // Pull back and recentre on the spread-out parts as the view comes apart.
+      const amount = explodeAmount();
+      const zoom = 1 + (EXPLODE_ZOOM - 1) * amount;
+      const focus = explodeFocus().multiplyScalar(amount);
+      if (zoom !== applied.zoom || !focus.equals(applied.focus)) {
+        const offset = camera.position
+          .clone()
+          .sub(controls.target)
+          .multiplyScalar(zoom / applied.zoom);
+        controls.target.add(focus.clone().sub(applied.focus));
+        camera.position.copy(controls.target).add(offset);
+        applied.zoom = zoom;
+        applied.focus.copy(focus);
+      }
+    }
     stepAnimations();
     controls.update();
     renderer.render(scene, camera);
@@ -453,8 +537,14 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
     renderer.dispose();
   }
 
+  function setExploded(value) {
+    const target = value ? 1 : 0;
+    if (explode.target === target) return;
+    explode.target = target;
+  }
+
   if (import.meta.env?.DEV) window.__pcAssembly = { scene, camera, controls, renderer };
-  return { update, dispose };
+  return { update, dispose, setExploded };
 }
 
 /* ------------------------------------------------------------------ layout */
@@ -1260,6 +1350,34 @@ function shade(color, factor) {
 
 function easeOutCubic(t) {
   return 1 - (1 - t) ** 3;
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+// Where each part sits in the exploded view: pulled out through the glass side in layers.
+function explodeOffset(slot, style) {
+  const out = (style?.width ?? 0.24) / 2 + 0.1;
+  switch (slot) {
+    case 'motherboard':
+    case 'boardGhost':
+      return new THREE.Vector3(0, 0.03, out);
+    case 'cpu':
+      return new THREE.Vector3(0, 0.07, out + 0.08);
+    case 'cooler':
+      return new THREE.Vector3(0, 0.17, out + 0.14);
+    case 'ram':
+      return new THREE.Vector3(0.07, 0.09, out + 0.1);
+    case 'storage':
+      return new THREE.Vector3(-0.02, -0.03, out + 0.07);
+    case 'gpu':
+      return new THREE.Vector3(0.06, -0.04, out + 0.2);
+    case 'psu':
+      return new THREE.Vector3(0.34, -0.01, out - 0.02);
+    default:
+      return new THREE.Vector3(0, 0, 0);
+  }
 }
 
 function easeOutBack(t) {
@@ -2926,4 +3044,182 @@ function buildCables(hasBoard, gpu, layout, style, assets) {
     });
   }
   return group;
+}
+
+/* ------------------------------------------------------------------ product thumbnails */
+
+// Camera directions per category, chosen so each part shows its most recognisable face.
+const THUMB_VIEWS = {
+  case: [0.66, 0.34, 0.9],
+  gpu: [0.32, -0.5, 1],
+  motherboard: [0.22, 0.12, 1],
+  cpu: [0.3, 0.38, 1],
+  cooler: [0.85, 0.35, 0.85],
+  ram: [1, -0.32, 0.55],
+  storage: [0.18, 0.3, 1],
+  psu: [0.75, 0.38, 1],
+};
+
+// Screen-up axis per category (RAM sticks stand upright in the case, so lay them flat).
+const THUMB_UP = { ram: [0, 0, 1] };
+
+const thumbnailCache = new Map(); // product id -> object URL (kept for the whole session)
+
+function buildThumbnailPart(product, assets) {
+  const caseStyle = { ...DEFAULT_CASE_STYLE, ...(CASE_STYLES[product.id] || {}) };
+  if (product.category === 'case' && product.formFactor === 'mATX' && !CASE_STYLES[product.id]) {
+    caseStyle.depth = 0.41;
+    caseStyle.height = 0.42;
+  }
+  const style = product.category === 'case' ? caseStyle : DEFAULT_CASE_STYLE;
+  const layout = computeLayout(style, product.category === 'motherboard' ? product : null);
+  switch (product.category) {
+    case 'case':
+      return buildCase(style, assets);
+    case 'psu':
+      return buildPsu(product, layout, assets);
+    case 'motherboard':
+      return buildMotherboard(product, layout, assets);
+    case 'cpu':
+      return buildCpu(product, layout, assets);
+    case 'cooler':
+      return buildCooler(product, layout, style, assets);
+    case 'ram':
+      return buildRam(product, layout, assets);
+    case 'storage':
+      return buildStorage(product, layout, assets);
+    case 'gpu':
+      return buildGpu(product, layout, assets);
+    default:
+      return null;
+  }
+}
+
+/**
+ * Renders a small transparent image of each product from the same procedural models as the
+ * live preview. Calls onThumbnail(id, url) as each one is ready; cached for the session.
+ * Returns a cancel function.
+ */
+export function renderProductThumbnails(products, onThumbnail, { size = 224 } = {}) {
+  let cancelled = false;
+  const pending = products.filter((product) => {
+    const cached = thumbnailCache.get(product.id);
+    if (cached) onThumbnail(product.id, cached);
+    return !cached && THUMB_VIEWS[product.category];
+  });
+  if (!pending.length) return () => {};
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+  } catch {
+    return () => {};
+  }
+  renderer.setPixelRatio(1);
+  renderer.setSize(size, size, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = environment;
+  scene.environmentIntensity = 0.45;
+  scene.add(new THREE.HemisphereLight(0xeef2ff, 0x1a1a1c, 0.7));
+  const key = new THREE.DirectionalLight(0xfff8f0, 2.6);
+  key.position.set(1.2, 1.6, 2.4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xc8d6ff, 0.8);
+  rim.position.set(-1.8, 0.6, -2);
+  scene.add(rim);
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.005, 20);
+  const assets = createAssets();
+
+  const renderOne = (product) =>
+    new Promise((resolve) => {
+      const part = buildThumbnailPart(product, assets);
+      if (!part) return resolve(null);
+      // Fans spin in the live view only.
+      part.traverse((object) => {
+        if (object.userData.spin) object.rotation.z = Math.random() * Math.PI;
+      });
+      const bounds = new THREE.Box3().setFromObject(part);
+      const center = bounds.getCenter(new THREE.Vector3());
+      part.position.sub(center);
+      scene.add(part);
+      // Fit the projected bounding box (not a sphere) so long parts like GPUs fill the tile.
+      const size = bounds.getSize(new THREE.Vector3());
+      const corners = [];
+      for (const sx of [-0.5, 0.5])
+        for (const sy of [-0.5, 0.5])
+          for (const sz of [-0.5, 0.5])
+            corners.push(new THREE.Vector3(sx * size.x, sy * size.y, sz * size.z));
+      const direction = new THREE.Vector3(...THUMB_VIEWS[product.category]).normalize();
+      const reach = (distance) => {
+        camera.position.copy(direction).multiplyScalar(distance);
+        camera.up.set(...(THUMB_UP[product.category] || [0, 1, 0]));
+        camera.near = distance / 50;
+        camera.far = distance * 4;
+        camera.lookAt(0, 0, 0);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        let max = 0;
+        const p = new THREE.Vector3();
+        for (const corner of corners) {
+          p.copy(corner).project(camera);
+          max = Math.max(max, Math.abs(p.x), Math.abs(p.y));
+        }
+        return max;
+      };
+      let near = size.length() * 0.3;
+      let far = size.length() * 8;
+      for (let i = 0; i < 18; i += 1) {
+        const mid = (near + far) / 2;
+        if (reach(mid) > 0.86) near = mid;
+        else far = mid;
+      }
+      reach(far);
+      renderer.render(scene, camera);
+      scene.remove(part);
+      disposePart(part);
+      renderer.domElement.toBlob(
+        (blob) => resolve(blob ? URL.createObjectURL(blob) : null),
+        'image/webp',
+        0.9,
+      );
+    });
+
+  const idle = () =>
+    new Promise((resolve) =>
+      'requestIdleCallback' in window
+        ? window.requestIdleCallback(resolve, { timeout: 120 })
+        : setTimeout(resolve, 16),
+    );
+
+  (async () => {
+    for (const product of pending) {
+      if (cancelled) break;
+      await idle();
+      if (cancelled) break;
+      const url = await renderOne(product);
+      if (!url) continue;
+      thumbnailCache.set(product.id, url);
+      if (!cancelled) onThumbnail(product.id, url);
+    }
+    assets.dispose();
+    environment.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  })();
+
+  return () => {
+    cancelled = true;
+  };
 }
