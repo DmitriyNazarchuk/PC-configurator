@@ -13,6 +13,22 @@
       "destination": "/index.html"
     },
     {
+      "source": "/peripheral/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/peripherals",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/components",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/my-builds",
+      "destination": "/index.html"
+    },
+    {
       "source": "/build/:id",
       "destination": "/index.html"
     }

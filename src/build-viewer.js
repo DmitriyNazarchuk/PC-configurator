@@ -80,6 +80,10 @@ export function mountBuildViewer(canvas, url, options = {}) {
   const {
     interactive = false,
     rotation = 0,
+    // Models that were authored upside down or on their side are tipped upright.
+    tilt = 0,
+    // Single clean objects are framed by everything they contain.
+    fullBounds = false,
     yaw = 0.6,
     pitch = 0.22,
     fill = 1,
@@ -169,8 +173,9 @@ export function mountBuildViewer(canvas, url, options = {}) {
     .then((source) => {
       if (disposed) return;
       const model = source.clone(true);
-      model.rotation.y = rotation;
-      const bounds = robustBounds(model);
+      model.rotation.set(tilt, rotation, 0);
+      model.updateMatrixWorld(true);
+      const bounds = fullBounds ? new THREE.Box3().setFromObject(model) : robustBounds(model);
       const size = bounds.getSize(new THREE.Vector3());
       const scale = 1 / Math.max(size.x, size.y, size.z);
       model.scale.setScalar(scale);

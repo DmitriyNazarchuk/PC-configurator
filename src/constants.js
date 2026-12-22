@@ -1,7 +1,7 @@
 export const COMPONENTS = [
   { id: 'case', label: 'PC case' },
-  { id: 'cpu', label: 'Processor' },
   { id: 'motherboard', label: 'Motherboard' },
+  { id: 'cpu', label: 'Processor' },
   { id: 'gpu', label: 'Graphics card' },
   { id: 'ram', label: 'Memory' },
   { id: 'storage', label: 'Storage' },

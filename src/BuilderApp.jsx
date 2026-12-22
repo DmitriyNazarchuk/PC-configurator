@@ -17,6 +17,9 @@ import { usePersistedBuild } from './hooks/usePersistedBuild.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { useSlotOptions } from './hooks/useSlotOptions.js';
 import { createTranslator, translateMessage } from './i18n.js';
+import MyBuildsLink from './components/MyBuildsLink.jsx';
+import { useSavedBuilds } from './hooks/useSavedBuilds.js';
+import { findSavedBuild, saveUserBuild } from './savedBuilds.js';
 
 function PreferenceToggle({ label, value, onChange }) {
   return (
@@ -170,6 +173,33 @@ export default function BuilderApp() {
     }
   }, [dispatch, language, productsById, showToast, state.selected, t]);
 
+  const savedBuilds = useSavedBuilds();
+  const selectedIds = selectedParts.map((product) => String(product.id));
+  const isSaved = Boolean(findSavedBuild(savedBuilds, selectedIds));
+
+  const saveCurrentBuild = () => {
+    if (isSaved) {
+      window.location.assign('/my-builds');
+      return;
+    }
+    if (!selectedCase) {
+      showToast(t('chooseCaseBeforeSave'));
+      dispatch(builderActions.setModal('case'));
+      return;
+    }
+    if (selectedIds.length < 2) {
+      showToast(t('addPartBeforeSave'));
+      return;
+    }
+    try {
+      saveUserBuild(selectedIds, (number) => t('defaultBuildName', { number }));
+      showToast(t('buildSaved'));
+    } catch (error) {
+      console.warn('Could not save the build:', error);
+      showToast(t('saveBuildFailed'));
+    }
+  };
+
   const modalCategory = categories.find(({ id }) => id === state.modal);
 
   return (
@@ -191,6 +221,9 @@ export default function BuilderApp() {
             {t('navBuilder')}
           </a>
           <a href="/builds">{t('navBuilds')}</a>
+          <MyBuildsLink t={t} />
+          <a href="/components">{t('navComponents')}</a>
+          <a href="/peripherals">{t('navPeripherals')}</a>
         </nav>
         <div className="top-right">
           <div className="preference-controls">
@@ -240,6 +273,12 @@ export default function BuilderApp() {
             onClick={() => dispatch(builderActions.resetBuild())}
           >
             ↺　{t('resetBuild')}
+          </button>
+          <button type="button" className="btn save-build" onClick={saveCurrentBuild}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className={isSaved ? 'is-saved' : ''}>
+              <path d="M6 3.5h12v17l-6-4.2-6 4.2v-17Z" />
+            </svg>
+            {isSaved ? t('savedBuild') : t('saveBuild')}
           </button>
           <button type="button" className="btn primary" disabled={sharing} onClick={shareBuild}>
             {sharing ? t('saving') : `↗　${t('shareBuild')}`}

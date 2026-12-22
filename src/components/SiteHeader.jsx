@@ -1,5 +1,6 @@
 import React from 'react';
 import { CURRENCIES } from '../constants.js';
+import MyBuildsLink from './MyBuildsLink.jsx';
 
 function Preferences({ t, preferences, updatePreference, showCurrency }) {
   const { language, theme, currency } = preferences;
@@ -79,6 +80,9 @@ export default function SiteHeader({
       <nav className="landing-nav" aria-label={t('mainNavigation')}>
         {link('/builder', 'navBuilder', 'builder')}
         {link('/builds', 'navBuilds', 'builds')}
+        <MyBuildsLink t={t} active={active === 'my-builds'} />
+        {link('/components', 'navComponents', 'components')}
+        {link('/peripherals', 'navPeripherals', 'peripherals')}
       </nav>
       <div className="landing-actions">
         <Preferences
@@ -87,9 +91,6 @@ export default function SiteHeader({
           updatePreference={updatePreference}
           showCurrency={showCurrency}
         />
-        <a className="landing-cta small" href="/builder">
-          {t('navStart')}
-        </a>
       </div>
     </header>
   );

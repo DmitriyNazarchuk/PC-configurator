@@ -39,6 +39,7 @@ export function mountBackgroundScene() {
   let dpr = 1;
   let scale = 1; // px per world unit
   let nodes = [];
+  let camera = CAMERA;
   let theme = THEMES.dark;
   let sprites = {};
 
@@ -97,6 +98,9 @@ export function mountBackgroundScene() {
     canvas.style.height = `${height}px`;
     FIELD.x = FIELD.y * Math.max(0.6, width / Math.max(height, 1)) * 1.08;
     scale = height / (FIELD.y * 1.75);
+    // The field turns, so on wide or short windows its side swings toward the viewer.
+    // Keep the camera outside it, or points end up behind the camera with a negative size.
+    camera = Math.max(CAMERA, Math.hypot(FIELD.x, FIELD.y, FIELD.z) * 1.25);
     if (!nodes.length || Math.abs(nodes.length - (width * height) / 9000) > 25) createNodes();
     if (reduceMotion) draw(0);
   };
@@ -129,7 +133,7 @@ export function mountBackgroundScene() {
       const z1 = n.x * sy + n.z * cy;
       const y1 = n.y * cp - z1 * sp;
       const z2 = n.y * sp + z1 * cp;
-      const perspective = CAMERA / (CAMERA + z2);
+      const perspective = camera / (camera + z2);
       n.sx = width / 2 + x1 * perspective * scale;
       n.sy = height / 2 + y1 * perspective * scale;
       n.depth = perspective; // ~0.7 (far) … ~1.6 (near)
@@ -230,9 +234,12 @@ export function mountBackgroundScene() {
       n.x += n.vx * s;
       n.y += n.vy * s;
       n.z += n.vz * s;
-      if (Math.abs(n.x) > FIELD.x) n.vx *= -1;
-      if (Math.abs(n.y) > FIELD.y) n.vy *= -1;
-      if (Math.abs(n.z) > FIELD.z) n.vz *= -1;
+      // Turn back inward and clamp: after a resize a point can be far outside the field.
+      for (const axis of ['x', 'y', 'z']) {
+        if (Math.abs(n[axis]) <= FIELD[axis]) continue;
+        n[`v${axis}`] = -Math.sign(n[axis]) * Math.abs(n[`v${axis}`]);
+        n[axis] = Math.sign(n[axis]) * FIELD[axis];
+      }
     }
   };
 

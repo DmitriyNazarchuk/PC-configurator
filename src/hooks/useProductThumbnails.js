@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
  * Small rendered images of products, made from the same 3D models as the live preview.
  * Returns a map of product id -> image URL that fills in as thumbnails are rendered.
  */
-export function useProductThumbnails(products) {
+export function useProductThumbnails(products, { size } = {}) {
   const [thumbnails, setThumbnails] = useState({});
   const key = products.map((product) => product.id).join('|');
 
@@ -15,9 +15,16 @@ export function useProductThumbnails(products) {
     import('../pc-assembly.js')
       .then(({ renderProductThumbnails }) => {
         if (!active) return;
-        cancel = renderProductThumbnails(products, (id, url) => {
-          if (active) setThumbnails((current) => (current[id] === url ? current : { ...current, [id]: url }));
-        });
+        cancel = renderProductThumbnails(
+          products,
+          (id, url) => {
+            if (active)
+              setThumbnails((current) =>
+                current[id] === url ? current : { ...current, [id]: url },
+              );
+          },
+          { size },
+        );
       })
       .catch(() => {});
     return () => {

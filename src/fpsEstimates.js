@@ -1,6 +1,6 @@
-import gpuCatalog from '../data/gpu.json';
-import cpuCatalog from '../data/cpu.json';
-import ramCatalog from '../data/ram.json';
+import gpuCatalog from '../data/gpu.json' with { type: 'json' };
+import cpuCatalog from '../data/cpu.json' with { type: 'json' };
+import ramCatalog from '../data/ram.json' with { type: 'json' };
 
 const productsById = (catalog) => new Map(catalog.items.map((product) => [product.id, product]));
 const gpuById = productsById(gpuCatalog);

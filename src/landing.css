@@ -405,3 +405,6 @@
   .hero-copy h1 { order:-2; }
   .landing-hero .exploded-pc { order:-1; }
 }
+
+/* Safari hero: the hidden video feeds the canvas. It stays in layout so iOS keeps playing it. */
+.alpha-video-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

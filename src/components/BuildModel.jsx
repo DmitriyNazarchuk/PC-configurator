@@ -61,7 +61,10 @@ export default function BuildModel({
             yaw: build.view?.yaw,
             rotation: build.view?.rotation,
             exposure: build.view?.exposure,
-            fill: interactive ? 0.92 : 1.05,
+            pitch: build.view?.pitch,
+            tilt: build.view?.tilt,
+            fullBounds: build.view?.fullBounds,
+            fill: build.view?.fill ?? (interactive ? 0.92 : 1.05),
             onProgress: (event) => {
               if (event.total) setProgress(event.loaded / event.total);
             },

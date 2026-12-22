@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
+import React, { useEffect, useMemo } from 'react';
+import AlphaVideo from './components/AlphaVideo.jsx';
+import BuildModel from './components/BuildModel.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import { getCuratedBuilds } from './curatedBuilds.js';
 import { usePreferences } from './hooks/usePreferences.js';
@@ -10,47 +11,45 @@ import './builds.css';
 const LANDING_BUILDS = ['starter-1080p', 'midnight-1440p', 'hydro-flagship'];
 
 function LandingBuildCard({ build, index, t }) {
-  const [mode, setMode] = useState('photo');
   return (
-    <div className="preview-card-wrap" style={{ '--accent': build.accent }}>
-      <a
-        className="build-card-photo build-card-model"
-        href={build.href}
-        style={{ '--accent': build.accent }}
-      >
-        <BuildModel
-          build={build}
-          mode={mode}
-          t={t}
-          label={t('buildModelLabel', { name: build.name })}
-        />
-        <span className="build-card-copy">
-          <small>
-            {String(index + 1).padStart(2, '0')} / {build.tier}
-          </small>
-          <strong>{build.name}</strong>
-          <i>{build.tagline}</i>
-        </span>
-      </a>
-      <PreviewToggle mode={mode} onChange={setMode} t={t} />
-    </div>
+    <a
+      className="build-card-photo build-card-model"
+      href={build.href}
+      style={{ '--accent': build.accent }}
+    >
+      <BuildModel
+        build={build}
+        mode="photo"
+        t={t}
+        label={t('buildModelLabel', { name: build.name })}
+      />
+      <span className="build-card-copy">
+        <small>
+          {String(index + 1).padStart(2, '0')} / {build.tier}
+        </small>
+        <strong>{build.name}</strong>
+        <i>{build.tagline}</i>
+      </span>
+    </a>
   );
 }
 
 function HeroVideo({ t }) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Safari and every iOS browser drop the alpha channel of WebM, so they get animated WebP.
+  // Safari and every iOS browser drop the alpha channel of WebM, so they get AlphaVideo.
   const isApple = navigator.vendor === 'Apple Computer, Inc.';
 
   return (
     <div className="exploded-pc" aria-label={t('pcAnimationAlt')} role="img">
       <div className="pc-glow" />
-      {isApple ? (
-        <img
+      {isApple && reduceMotion ? (
+        <img className="hero-build-video" src="/media/pc-assembly-still.webp" alt="" />
+      ) : isApple ? (
+        <AlphaVideo
           className="hero-build-video"
-          src={reduceMotion ? '/media/pc-assembly-still.webp' : '/media/pc-assembly.webp'}
-          alt=""
+          src="/media/pc-assembly-alpha.mp4"
+          poster="/media/pc-assembly-still.webp"
         />
       ) : (
         <video

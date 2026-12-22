@@ -23,6 +23,8 @@ const mimeTypes = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.glb': 'model/gltf-binary',
@@ -104,10 +106,10 @@ async function handleRequest(request, response) {
     return serveCaseModel(request, response, url.pathname);
   }
   if (url.pathname.startsWith('/api/')) return handleApi(request, response, url);
-  return serveStaticFile(response, url.pathname);
+  return serveStaticFile(request, response, url.pathname);
 }
 
-async function serveStaticFile(response, pathname) {
+async function serveStaticFile(request, response, pathname) {
   try {
     const target =
       pathname === '/'
@@ -119,11 +121,26 @@ async function serveStaticFile(response, pathname) {
 
     try {
       const content = await readFile(target);
-      response.writeHead(200, {
+      const headers = {
         'Content-Type': mimeTypes[extname(target).toLowerCase()] || 'application/octet-stream',
         'Cache-Control':
           extname(target) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
-      });
+        'Accept-Ranges': 'bytes',
+      };
+      // Safari only plays video from a server that answers byte-range requests.
+      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+      if (range) {
+        const start = Number(range[1]);
+        const end = Math.min(range[2] ? Number(range[2]) : content.length - 1, content.length - 1);
+        if (start > end) {
+          response.writeHead(416, { 'Content-Range': `bytes */${content.length}` });
+          return response.end();
+        }
+        headers['Content-Range'] = `bytes ${start}-${end}/${content.length}`;
+        response.writeHead(206, headers);
+        return response.end(content.subarray(start, end + 1));
+      }
+      response.writeHead(200, headers);
       return response.end(content);
     } catch {
       if (extname(pathname)) return sendJson(response, 404, { error: 'File not found.' });

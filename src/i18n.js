@@ -11,7 +11,159 @@ const messages = {
     navBuilder: '3D Builder',
     navFeatures: 'Features',
     navBuilds: 'Builds',
-    navStart: 'My build',
+    navMyBuilds: 'My builds',
+
+    navComponents: 'Components',
+
+
+    navPeripherals: 'Peripherals',
+
+
+
+    specSwitches: 'Switches',
+
+
+
+    specActuation: 'Actuation point',
+
+
+
+    specLayout: 'Layout',
+
+
+
+    specConnection: 'Connection',
+
+
+
+    specBacklight: 'Backlight',
+
+
+
+    specKeycaps: 'Keycaps',
+
+
+
+    specSensor: 'Sensor',
+
+
+
+    specButtons: 'Buttons',
+
+
+
+    specDpi: 'Max DPI',
+
+
+
+    specWeight: 'Weight',
+
+
+
+    specSize: 'Screen size',
+
+
+
+    specPanel: 'Panel',
+
+
+
+    specResolution: 'Resolution',
+
+
+
+    specRefresh: 'Refresh rate',
+
+
+
+    specRatio: 'Aspect ratio',
+
+
+
+    specResponse: 'Response time',
+
+
+
+    specCurve: 'Curvature',
+
+
+
+    peripheralDemoNote: 'Demo specifications and price, chosen for this showcase.',
+
+
+
+    peripheralOthers: 'More of this type',
+
+
+
+    peripheralNotFound: 'This device was not found',
+
+
+    peripheralsPageTitle: 'Peripherals — BuildLab',
+
+
+    peripheralsHeadline: 'Finish your setup.',
+
+
+    peripheralsLede: 'Keyboards, mice and monitors. Switch any card to 3D to see it from every side.',
+
+
+    peripheralAll: 'All',
+
+
+    peripheralKeyboard: 'Keyboard',
+
+
+    peripheralMouse: 'Mouse',
+
+
+    peripheralMonitor: 'Monitor',
+
+    componentsPageTitle: 'PC components — BuildLab',
+
+    componentsHeadline: 'Every part, one place.',
+
+    componentsLede: '{count} components in the catalog. Search them all or browse by type.',
+
+    sortFeatured: 'Featured order',
+
+    saveBuild: 'Save',
+
+    savedBuild: 'Saved',
+
+    buildSaved: 'Saved to My builds',
+
+    saveBuildFailed: 'Could not save the build',
+
+    chooseCaseBeforeSave: 'Choose a case before saving',
+
+    addPartBeforeSave: 'Add at least one more part before saving',
+
+    defaultBuildName: 'Build {number}',
+
+    myBuildsPageTitle: 'My builds — BuildLab',
+
+    myBuildsHeadline: 'Your builds.',
+
+    myBuildsLede: 'Saved in this browser. Use Share to move a build to another device.',
+
+    myBuildsEmptyTitle: 'Nothing saved yet',
+
+    myBuildsEmptyText: 'Put a build together and press Save, or start from a ready-made one.',
+
+    partsCount: '{selected} of {max} parts',
+
+    buildComplete: 'Complete',
+
+    openInBuilder: 'Open in builder',
+
+    deleteBuild: 'Delete',
+
+    renameBuild: 'Rename',
+
+    buildDeleted: '“{name}” deleted',
+
+    undo: 'Undo',
     landingEyebrow: 'THE PC BUILDER, YOUR WAY',
     landingHeadline: "Build a PC that's yours.",
     landingLede:
@@ -60,6 +212,8 @@ const messages = {
     compareFeature: 'Feature',
     compareEyebrow: 'SIDE BY SIDE',
     compareTitle: 'Compare the builds',
+
+    compareSlot: 'Build in column {number}',
     buildsPriceNote: 'Prices are catalog prices for the parts only. FPS is an estimate for Cyberpunk 2077 at the preset shown.',
     buildsCtaTitle: 'Want something different?',
     buildsCtaText: 'Open a build in the builder and swap any part, or start with an empty case.',
@@ -209,7 +363,159 @@ const messages = {
     navBuilder: '3D sestavljalnik',
     navFeatures: 'Funkcije',
     navBuilds: 'Sestave',
-    navStart: 'Moja sestava',
+    navMyBuilds: 'Moje sestave',
+
+    navComponents: 'Komponente',
+
+
+    navPeripherals: 'Periferija',
+
+
+
+    specSwitches: 'Stikala',
+
+
+
+    specActuation: 'Točka proženja',
+
+
+
+    specLayout: 'Razporeditev',
+
+
+
+    specConnection: 'Povezava',
+
+
+
+    specBacklight: 'Osvetlitev',
+
+
+
+    specKeycaps: 'Tipke',
+
+
+
+    specSensor: 'Senzor',
+
+
+
+    specButtons: 'Gumbi',
+
+
+
+    specDpi: 'Največji DPI',
+
+
+
+    specWeight: 'Teža',
+
+
+
+    specSize: 'Diagonala',
+
+
+
+    specPanel: 'Matrika',
+
+
+
+    specResolution: 'Ločljivost',
+
+
+
+    specRefresh: 'Osveževanje',
+
+
+
+    specRatio: 'Razmerje stranic',
+
+
+
+    specResponse: 'Odzivni čas',
+
+
+
+    specCurve: 'Ukrivljenost',
+
+
+
+    peripheralDemoNote: 'Demo specifikacije in cena za to predstavitev.',
+
+
+
+    peripheralOthers: 'Več iz te kategorije',
+
+
+
+    peripheralNotFound: 'Te naprave ni bilo mogoče najti',
+
+
+    peripheralsPageTitle: 'Periferija — BuildLab',
+
+
+    peripheralsHeadline: 'Dopolni svojo postavitev.',
+
+
+    peripheralsLede: 'Tipkovnice, miške in monitorji. Vsako kartico lahko preklopiš v 3D.',
+
+
+    peripheralAll: 'Vse',
+
+
+    peripheralKeyboard: 'Tipkovnica',
+
+
+    peripheralMouse: 'Miška',
+
+
+    peripheralMonitor: 'Monitor',
+
+    componentsPageTitle: 'Računalniške komponente — BuildLab',
+
+    componentsHeadline: 'Vsi deli na enem mestu.',
+
+    componentsLede: 'V katalogu je {count} komponent. Išči po vseh ali brskaj po vrsti.',
+
+    sortFeatured: 'Privzeti vrstni red',
+
+    saveBuild: 'Shrani',
+
+    savedBuild: 'Shranjeno',
+
+    buildSaved: 'Shranjeno med Moje sestave',
+
+    saveBuildFailed: 'Sestave ni bilo mogoče shraniti',
+
+    chooseCaseBeforeSave: 'Pred shranjevanjem izberi ohišje',
+
+    addPartBeforeSave: 'Pred shranjevanjem dodaj vsaj še en del',
+
+    defaultBuildName: 'Sestava {number}',
+
+    myBuildsPageTitle: 'Moje sestave — BuildLab',
+
+    myBuildsHeadline: 'Tvoje sestave.',
+
+    myBuildsLede: 'Shranjene v tem brskalniku. Za prenos na drugo napravo uporabi deljenje.',
+
+    myBuildsEmptyTitle: 'Nič še ni shranjeno',
+
+    myBuildsEmptyText: 'Sestavi računalnik in pritisni Shrani ali začni s pripravljeno sestavo.',
+
+    partsCount: '{selected} od {max} delov',
+
+    buildComplete: 'Popolna',
+
+    openInBuilder: 'Odpri v konfiguratorju',
+
+    deleteBuild: 'Izbriši',
+
+    renameBuild: 'Preimenuj',
+
+    buildDeleted: '»{name}« izbrisana',
+
+    undo: 'Razveljavi',
     landingEyebrow: 'SESTAVLJALNIK RAČUNALNIKOV PO TVOJE',
     landingHeadline: 'Sestavi računalnik po svoje.',
     landingLede:
@@ -258,6 +564,8 @@ const messages = {
     compareFeature: 'Lastnost',
     compareEyebrow: 'DRUGA OB DRUGI',
     compareTitle: 'Primerjaj sestave',
+
+    compareSlot: 'Sestava v stolpcu {number}',
     buildsPriceNote: 'Cene so kataloške cene samo za dele. FPS je ocena za Cyberpunk 2077 pri prikazani nastavitvi.',
     buildsCtaTitle: 'Želiš nekaj drugačnega?',
     buildsCtaText: 'Odpri sestavo v sestavljalniku in zamenjaj katerikoli del ali začni s praznim ohišjem.',
