@@ -19,7 +19,6 @@ function LandingBuildCard({ build, index, t }) {
     >
       <BuildModel
         build={build}
-        mode="photo"
         t={t}
         label={t('buildModelLabel', { name: build.name })}
       />

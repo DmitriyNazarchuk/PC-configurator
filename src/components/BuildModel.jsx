@@ -25,11 +25,14 @@ export function PreviewToggle({ mode, onChange, t, className = '' }) {
   );
 }
 
-// Shows a pre-rendered photo of the build, or the live GLB viewer in 3D mode. The viewer
-// only loads once 3D is chosen and the frame is near the screen, and pauses off screen.
+const PHOTO_ONLY = { mode: 'photo' };
+
+// Shows a pre-rendered photo of the item, or the live 3D viewer in 3D mode. The viewer
+// only loads once the frame is near the screen, and pauses off screen. `preview` comes from
+// usePagePreview or useCardPreview and decides about the mode; without it the photo stays.
 export default function BuildModel({
   build,
-  mode = '3d',
+  preview = PHOTO_ONLY,
   interactive = false,
   className = '',
   label,
@@ -39,7 +42,9 @@ export default function BuildModel({
   const canvasRef = useRef(null);
   const viewerRef = useRef(null);
   const [state, setState] = useState('idle');
-  const [progress, setProgress] = useState(0);
+  const { mode, quiet = false, frameRef } = preview;
+  const previewRef = useRef(preview);
+  previewRef.current = preview;
   const is3d = mode === '3d';
 
   useEffect(() => {
@@ -47,8 +52,12 @@ export default function BuildModel({
     if (!is3d || !canvas) return undefined;
     let cancelled = false;
     let started = false;
-    setState('idle');
-    setProgress(0);
+    const fail = (error) => {
+      if (cancelled) return;
+      console.error('Could not show the 3D model:', error);
+      setState('error');
+      previewRef.current.onError?.();
+    };
 
     const start = () => {
       started = true;
@@ -56,29 +65,22 @@ export default function BuildModel({
       import('../build-viewer.js')
         .then(({ mountBuildViewer }) => {
           if (cancelled) return;
-          viewerRef.current = mountBuildViewer(canvas, build.model, {
+          viewerRef.current = mountBuildViewer(canvas, build, {
             interactive,
             yaw: build.view?.yaw,
-            rotation: build.view?.rotation,
             exposure: build.view?.exposure,
             pitch: build.view?.pitch,
-            tilt: build.view?.tilt,
-            fullBounds: build.view?.fullBounds,
-            fill: build.view?.fill ?? (interactive ? 0.92 : 1.05),
-            onProgress: (event) => {
-              if (event.total) setProgress(event.loaded / event.total);
+            fill: interactive || build.products ? 0.93 : 0.99,
+            onReady: () => {
+              if (cancelled) return;
+              setState('ready');
+              previewRef.current.onReady?.();
             },
-            onReady: () => !cancelled && setState('ready'),
-            onError: (error) => {
-              console.error('Could not load the build model:', error);
-              if (!cancelled) setState('error');
-            },
+            onPace: (pace) => !cancelled && previewRef.current.onPace?.(pace),
+            onError: fail,
           });
         })
-        .catch((error) => {
-          console.error('Could not load the 3D viewer:', error);
-          if (!cancelled) setState('error');
-        });
+        .catch(fail);
     };
 
     const observer = new IntersectionObserver(
@@ -92,16 +94,20 @@ export default function BuildModel({
 
     return () => {
       cancelled = true;
+      setState('idle');
       observer.disconnect();
       viewerRef.current?.dispose();
       viewerRef.current = null;
     };
-  }, [is3d, build.model, build.view?.yaw, build.view?.rotation, interactive]);
+    // The id is the identity of the item; the object itself changes with the language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [is3d, build.id, interactive]);
 
   const ready = is3d && state === 'ready';
   return (
     <div
-      className={`build-model is-${is3d ? state : 'photo'} ${className}`}
+      ref={frameRef}
+      className={`build-model is-${is3d ? state : 'photo'} ${quiet ? 'is-quiet' : ''} ${className}`}
       style={{ '--accent': build.accent }}
       role="img"
       aria-label={label || build.name}
@@ -117,16 +123,9 @@ export default function BuildModel({
         draggable="false"
       />
       {is3d && <canvas ref={canvasRef} />}
-      {is3d && state !== 'ready' && (
+      {is3d && !quiet && state !== 'ready' && (
         <span className="build-model-status" aria-hidden={state !== 'error'}>
-          {state === 'error' ? (
-            t?.('buildModelError')
-          ) : (
-            <>
-              <span className="build-model-spinner" />
-              {progress > 0 && <small>{Math.round(progress * 100)}%</small>}
-            </>
-          )}
+          {state === 'error' ? t?.('buildModelError') : <span className="build-model-spinner" />}
         </span>
       )}
       {children?.({ resetView: () => viewerRef.current?.resetView(), ready })}

@@ -8,8 +8,7 @@ const BUILDS = [
   {
     id: 'starter-1080p',
     accent: '#d0ef78',
-    model: '/pc-builds/gaming-pc.glb',
-    view: { yaw: 0.65, rotation: 0, exposure: 1.35 },
+    view: { yaw: 0.62 },
     parts: [
       'case-cabinet-mid-tower',
       'cpu-ryzen-5-7600',
@@ -20,13 +19,6 @@ const BUILDS = [
       'psu-corsair-rm650e',
       'cooler-thermalright-pa120',
     ],
-    credit: {
-      title: 'Gaming PC',
-      author: 'vinish.dev',
-      url: 'https://vinish.dev/free-3d-models/',
-      license: 'CC BY 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-    },
     copy: {
       en: {
         name: 'Starter 1080p',
@@ -65,8 +57,7 @@ const BUILDS = [
   {
     id: 'midnight-1440p',
     accent: '#54d9f4',
-    model: '/pc-builds/panoramic-gaming-pc.glb',
-    view: { yaw: -0.65, rotation: 0 },
+    view: { yaw: 0.62 },
     parts: [
       'case-panoramic-gaming',
       'cpu-ryzen-7-7800x3d',
@@ -77,13 +68,6 @@ const BUILDS = [
       'psu-bequiet-purepower-750',
       'cooler-deepcool-ak620',
     ],
-    credit: {
-      title: 'Panoramic Gaming PC',
-      author: 'vinish.dev',
-      url: 'https://vinish.dev/free-3d-models/',
-      license: 'CC BY 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-    },
     copy: {
       en: {
         name: 'Midnight 1440p',
@@ -122,10 +106,9 @@ const BUILDS = [
   {
     id: 'arctic-white',
     accent: '#c9d6ff',
-    model: '/pc-builds/gaming-computer.glb',
-    view: { yaw: 0.55, rotation: 0 },
+    view: { yaw: 0.62 },
     parts: [
-      'case-lian-li-o11-style',
+      'case-crystal-vertical',
       'cpu-core-ultra-7-265k',
       'board-asus-tuf-z890-plus',
       'gpu-rtx-5070',
@@ -134,43 +117,33 @@ const BUILDS = [
       'psu-msi-mag-850gl',
       'cooler-arctic-lf-iii-360',
     ],
-    credit: {
-      title: 'Gaming computer',
-      author: 'Marcseus',
-      url: 'https://sketchfab.com/3d-models/gaming-computer-7cf383ddfe9047f89435b4fc2a6e1053',
-      license: 'CC BY 4.0',
-      licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
-    },
     copy: {
       en: {
         name: 'Arctic White',
         tier: 'Showcase',
-        tagline: 'All-white panoramic build that looks as good as it plays.',
+        tagline: 'A white panoramic showcase with the graphics card on display.',
         description:
-          'An all-white showcase in a panoramic glass case, with a 360 mm liquid cooler and RGB memory. The Core Ultra 7 265K and RTX 5070 make it just as strong for gaming as it is for creative work.',
+          'A white showcase wrapped in three panes of glass, with the graphics card standing upright behind them, a 360 mm liquid cooler and RGB memory. The Core Ultra 7 265K and RTX 5070 make it just as strong for gaming as it is for creative work.',
         bestFor: ['Desk showpiece', '1440p gaming', 'Creative work'],
         highlights: [
-          ['Panoramic glass', 'Two glass sides with no pillar in the corner show off every part.'],
-          ['RTX 5070 with DLSS 4', 'High frame rates at 1440p, with ray tracing to spare.'],
+          ['Upright graphics card', 'A riser turns the fans of the RTX 5070 toward the glass.'],
+          ['Panoramic glass', 'Three panes with no pillars show off every part.'],
           ['360 mm liquid cooling', 'Keeps the 20-core CPU cool and quiet under long loads.'],
         ],
       },
       sl: {
         name: 'Arctic White',
         tier: 'Razstavna',
-        tagline: 'Povsem bela panoramska sestava, ki je tako lepa, kot je zmogljiva.',
+        tagline: 'Bela panoramska vitrina z grafično kartico na ogled.',
         description:
-          'Povsem bela razstavna sestava v panoramskem steklenem ohišju s 360-milimetrskim tekočinskim hladilnikom in pomnilnikom RGB. Core Ultra 7 265K in RTX 5070 sta enako močna za igre in za ustvarjalno delo.',
+          'Bela razstavna sestava za tremi stekli, za katerimi grafična kartica stoji pokonci, s 360-milimetrskim tekočinskim hladilnikom in pomnilnikom RGB. Core Ultra 7 265K in RTX 5070 sta enako močna za igre in za ustvarjalno delo.',
         bestFor: ['Okras mize', 'Igre v 1440p', 'Ustvarjalno delo'],
         highlights: [
           [
-            'Panoramsko steklo',
-            'Dve stekleni stranici brez vogalnega stebrička pokažeta vsak del.',
+            'Pokončna grafična kartica',
+            'Podaljšek obrne ventilatorje kartice RTX 5070 proti steklu.',
           ],
-          [
-            'RTX 5070 z DLSS 4',
-            'Visoka hitrost sličic pri 1440p in dovolj moči za sledenje žarkom.',
-          ],
+          ['Panoramsko steklo', 'Tri stekla brez stebričkov pokažejo vsak del.'],
           [
             '360 mm tekočinsko hlajenje',
             'Dvajsetjedrni procesor ostane hladen in tih tudi pri dolgih obremenitvah.',
@@ -182,10 +155,9 @@ const BUILDS = [
   {
     id: 'hydro-flagship',
     accent: '#7c9bff',
-    model: '/pc-builds/dream-setup.glb',
-    view: { yaw: 0.35, rotation: 0 },
+    view: { yaw: 0.45, exposure: 1.15 },
     parts: [
-      'case-showcase-tower',
+      'case-open-frame',
       'cpu-ryzen-7-9800x3d',
       'board-msi-b650-tomahawk',
       'gpu-rtx-5080',
@@ -194,38 +166,31 @@ const BUILDS = [
       'psu-corsair-rm1000x',
       'cooler-arctic-lf-iii-360',
     ],
-    credit: {
-      title: 'Dream Computer Setup',
-      author: 'Daniel Cardona',
-      url: 'https://sketchfab.com/3d-models/dream-computer-setup-82f78bbaf2d34f01af854a52151dbf49',
-      license: 'CC BY 4.0',
-      licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
-    },
     copy: {
       en: {
         name: 'Hydro Flagship',
         tier: 'Flagship',
-        tagline: '4K gaming and heavy creative work, no compromises.',
+        tagline: '4K gaming and heavy creative work on an open display stand.',
         description:
-          'Our flagship pairs the Ryzen 7 9800X3D with an RTX 5080 and 96 GB of DDR5. It handles 4K gaming, long 4K video timelines and large 3D scenes, and the 1000 W supply leaves room for future upgrades.',
+          'Our flagship pairs the Ryzen 7 9800X3D with an RTX 5080 and 96 GB of DDR5, mounted on an open stand behind a single sheet of glass. It handles 4K gaming, long 4K video timelines and large 3D scenes, and the 1000 W supply leaves room for future upgrades.',
         bestFor: ['4K gaming', 'Video editing', '3D rendering'],
         highlights: [
           ['RTX 5080 for 4K', 'High settings at 4K, with frame generation when you want more.'],
           ['96 GB of DDR5', 'Room for huge projects, virtual machines and many browser tabs.'],
-          ['1000 W of headroom', 'A modular Gold supply that is ready for a bigger GPU later.'],
+          ['Open display stand', 'Every part hangs on one wall, in free air and in full view.'],
         ],
       },
       sl: {
         name: 'Hydro Flagship',
         tier: 'Vrhunska',
-        tagline: 'Igre v 4K in zahtevno ustvarjalno delo brez kompromisov.',
+        tagline: 'Igre v 4K in zahtevno ustvarjalno delo na odprtem razstavnem stojalu.',
         description:
-          'Naša vrhunska sestava združuje Ryzen 7 9800X3D, RTX 5080 in 96 GB DDR5. Kos je igram v 4K, dolgim 4K-video projektom in velikim 3D-scenam, 1000-vatni napajalnik pa pušča prostor za prihodnje nadgradnje.',
+          'Naša vrhunska sestava združuje Ryzen 7 9800X3D, RTX 5080 in 96 GB DDR5 na odprtem stojalu za enim samim steklom. Kos je igram v 4K, dolgim 4K-video projektom in velikim 3D-scenam, 1000-vatni napajalnik pa pušča prostor za prihodnje nadgradnje.',
         bestFor: ['Igre v 4K', 'Montaža videa', '3D-upodabljanje'],
         highlights: [
           ['RTX 5080 za 4K', 'Visoke nastavitve v 4K in generiranje sličic, ko želiš več.'],
           ['96 GB DDR5', 'Prostor za ogromne projekte, virtualne stroje in veliko zavihkov.'],
-          ['1000 W rezerve', 'Modularni napajalnik Gold, pripravljen na večjo grafično kartico.'],
+          ['Odprto razstavno stojalo', 'Vsi deli visijo na eni steni, na zraku in na očeh.'],
         ],
       },
     },

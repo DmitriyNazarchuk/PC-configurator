@@ -1,7 +1,5 @@
-import { createReadStream } from 'node:fs';
-import { createGzip } from 'node:zlib';
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import health from './api/health.js';
@@ -13,7 +11,6 @@ import getBuild from './api/builds/[id].js';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const distributionDirectory = resolve(projectRoot, 'dist');
-const caseModelsDirectory = resolve(projectRoot, 'models/cases');
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -27,9 +24,6 @@ const mimeTypes = {
   '.webm': 'video/webm',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
-  '.glb': 'model/gltf-binary',
-  '.gltf': 'model/gltf+json',
-  '.bin': 'application/octet-stream',
 };
 function sendJson(response, status, payload) {
   response.writeHead(status, {
@@ -37,41 +31,6 @@ function sendJson(response, status, payload) {
     'Access-Control-Allow-Origin': '*',
   });
   response.end(JSON.stringify(payload));
-}
-
-async function serveCaseModel(request, response, pathname) {
-  try {
-    const filename = decodeURIComponent(pathname.slice('/models/cases/'.length));
-    if (!filename || filename.includes('/') || filename.includes('\\')) {
-      return sendJson(response, 400, { error: 'Invalid model path.' });
-    }
-    const target = resolve(caseModelsDirectory, filename);
-    const allowedExtensions = ['.glb', '.gltf', '.bin', '.png', '.jpg', '.jpeg', '.webp'];
-    if (
-      !target.startsWith(caseModelsDirectory + sep) ||
-      !allowedExtensions.includes(extname(target).toLowerCase())
-    ) {
-      return sendJson(response, 403, { error: 'Forbidden.' });
-    }
-    const fileInfo = await stat(target);
-    if (!fileInfo.isFile()) return sendJson(response, 404, { error: 'Model not found.' });
-
-    const isBinaryGltf = extname(target).toLowerCase() === '.glb';
-    const acceptsGzip = (request.headers['accept-encoding'] || '').includes('gzip');
-    response.writeHead(200, {
-      'Content-Type': mimeTypes[extname(target).toLowerCase()] || 'application/octet-stream',
-      ...(isBinaryGltf && acceptsGzip
-        ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }
-        : { 'Content-Length': fileInfo.size }),
-      'Cache-Control': 'public, max-age=86400',
-    });
-    const fileStream = createReadStream(target);
-    return isBinaryGltf && acceptsGzip
-      ? fileStream.pipe(createGzip({ level: 6 })).pipe(response)
-      : fileStream.pipe(response);
-  } catch {
-    return sendJson(response, 404, { error: 'Model not found.' });
-  }
 }
 
 const apiRoutes = {
@@ -102,9 +61,6 @@ function handleApi(request, response, url) {
 
 async function handleRequest(request, response) {
   const url = new URL(request.url, 'http://localhost');
-  if (url.pathname.startsWith('/models/cases/')) {
-    return serveCaseModel(request, response, url.pathname);
-  }
   if (url.pathname.startsWith('/api/')) return handleApi(request, response, url);
   return serveStaticFile(request, response, url.pathname);
 }

@@ -5,33 +5,13 @@ import SiteHeader from './components/SiteHeader.jsx';
 import { getCuratedBuilds } from './curatedBuilds.js';
 import { formatMoney } from './constants.js';
 import { usePreferences } from './hooks/usePreferences.js';
+import { useCardPreview } from './hooks/usePreview.js';
 import { createTranslator } from './i18n.js';
 import './landing.css';
 import './builds.css';
 
 export function fpsLabel(build, t) {
   return build.fps ? `${build.fps.min}–${build.fps.max}` : '—';
-}
-
-export function BuildCredits({ builds, t }) {
-  return (
-    <p className="build-credits">
-      {t('buildModelsCredit')}{' '}
-      {builds.map((build, index) => (
-        <React.Fragment key={build.id}>
-          {index > 0 && ' · '}
-          <a href={build.credit.url} target="_blank" rel="noreferrer">
-            “{build.credit.title}”
-          </a>{' '}
-          {t('byAuthor', { author: build.credit.author })} (
-          <a href={build.credit.licenseUrl} target="_blank" rel="noreferrer">
-            {build.credit.license}
-          </a>
-          )
-        </React.Fragment>
-      ))}
-    </p>
-  );
 }
 
 const SPEC_ROWS = [
@@ -42,14 +22,14 @@ const SPEC_ROWS = [
 ];
 
 function BuildCard({ build, index, money, t }) {
-  const [mode, setMode] = useState('photo');
+  const preview = useCardPreview(build.id);
   return (
     <div className="preview-card-wrap" style={{ '--accent': build.accent }}>
       <a className="curated-card" href={build.href} style={{ '--accent': build.accent }}>
         <div className="curated-stage">
           <BuildModel
             build={build}
-            mode={mode}
+            preview={preview}
             t={t}
             label={t('buildModelLabel', { name: build.name })}
           />
@@ -91,7 +71,7 @@ function BuildCard({ build, index, money, t }) {
           </div>
         </div>
       </a>
-      <PreviewToggle mode={mode} onChange={setMode} t={t} />
+      <PreviewToggle mode={preview.shown} onChange={preview.choose} t={t} />
     </div>
   );
 }
@@ -246,10 +226,6 @@ export default function BuildsPage() {
           {t('startFromScratch')} <span aria-hidden="true">↗</span>
         </a>
       </section>
-
-      <footer className="builds-footer">
-        <BuildCredits builds={builds} t={t} />
-      </footer>
     </main>
   );
 }

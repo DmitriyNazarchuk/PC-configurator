@@ -159,6 +159,14 @@
     "psu-msi-mag-850gl": {
       "rating": 5.0,
       "buildCount": 274199
+    },
+    "case-crystal-vertical": {
+      "rating": 4.8,
+      "buildCount": 38214
+    },
+    "case-open-frame": {
+      "rating": 4.7,
+      "buildCount": 21506
     }
   },
   "note": "Demo-only sample metrics for the local catalog; not marketplace or customer analytics."

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BuildCredits } from './BuildsPage.jsx';
 import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import { formatMoney } from './constants.js';
 import { usePreferences } from './hooks/usePreferences.js';
+import { useCardPreview } from './hooks/usePreview.js';
 import { createTranslator } from './i18n.js';
 import { PERIPHERALS, PERIPHERAL_TYPES } from './peripherals.js';
 import './landing.css';
@@ -12,17 +12,17 @@ import './builds.css';
 const typeKey = (type) => `peripheral${type[0].toUpperCase()}${type.slice(1)}`;
 
 function PeripheralCard({ item, language, money, t }) {
-  const [mode, setMode] = useState('photo');
+  const preview = useCardPreview(item.id);
   return (
     <li className="part-card peripheral-card" style={{ '--accent': item.accent }}>
       <div className="peripheral-art">
         <BuildModel
           build={item}
-          mode={mode}
+          preview={preview}
           t={t}
           label={t('buildModelLabel', { name: item.name })}
         />
-        <PreviewToggle mode={mode} onChange={setMode} t={t} />
+        <PreviewToggle mode={preview.shown} onChange={preview.choose} t={t} />
       </div>
       <small>{t(typeKey(item.type))}</small>
       <h2>
@@ -89,10 +89,6 @@ export default function PeripheralsPage() {
           <PeripheralCard key={item.id} item={item} language={language} money={money} t={t} />
         ))}
       </ul>
-
-      <footer className="builds-footer">
-        <BuildCredits builds={PERIPHERALS} t={t} />
-      </footer>
     </main>
   );
 }

@@ -1,9 +1,6 @@
 node_modules/
 dist/
 .pnpm-store/
-models/
 public/fonts/*.woff2
-public/pc-builds/*.glb
-public/models/cases/
 pnpm-lock.yaml
 work/

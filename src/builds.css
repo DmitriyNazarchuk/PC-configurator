@@ -274,11 +274,6 @@
 .builds-cta p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .builds-cta .landing-cta { flex: none; }
 
-.builds-footer { margin-top: 40px; padding: 22px 0 18px; border-top: 1px solid var(--line); }
-.build-credits { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
-.build-credits a { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
-.build-credits a:hover { color: var(--lime); }
-
 /* ---------- /build/:id ---------- */
 .build-breadcrumb { display: flex; gap: 10px; padding: 26px 0 18px; color: var(--muted); font-size: 11px; }
 .build-breadcrumb a:hover { color: var(--lime); }
@@ -545,12 +540,14 @@
   object-fit: contain;
   pointer-events: none;
   user-select: none;
-  transition: opacity 400ms ease;
 }
 /* While the 3D model loads the photo stays as a dimmed placeholder, then fades out. */
 .build-model.is-idle .build-model-photo,
 .build-model.is-loading .build-model-photo { opacity: .45; }
+.build-model.is-quiet .build-model-photo { opacity: 1; }
 .build-model.is-ready .build-model-photo { opacity: 0; }
+/* Fades towards 3D only, so the photo is back at once when a scene is closed. */
+.build-model:not(.is-photo) .build-model-photo { transition: opacity 400ms ease; }
 .preview-card-wrap { position: relative; min-width: 0; }
 .preview-card-wrap > a { height: 100%; }
 .preview-toggle {

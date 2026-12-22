@@ -17,8 +17,6 @@
       "maxCoolerHeight": 167,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/lain_li_pc_case.glb",
-      "modelSizeMB": 6.6,
       "previewable": true,
       "icon": "▤"
     },
@@ -35,8 +33,6 @@
       "maxCoolerHeight": 165,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/gaming_pc_case.glb",
-      "modelSizeMB": 16.9,
       "previewable": true,
       "icon": "▤"
     },
@@ -53,8 +49,6 @@
       "maxCoolerHeight": 180,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/gaming_pc_free_download.glb",
-      "modelSizeMB": 0.62,
       "previewable": true,
       "icon": "▤"
     },
@@ -70,8 +64,6 @@
       "maxCoolerHeight": 160,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/cabinet.glb",
-      "modelSizeMB": 31.4,
       "previewable": true,
       "icon": "▤"
     },
@@ -88,10 +80,40 @@
       "maxCoolerHeight": 155,
       "supportedFormFactors": ["mATX", "Mini-ITX"],
       "formFactor": "mATX",
-      "modelUrl": "/models/cases/basic_pc_case.glb",
-      "modelSizeMB": 4.6,
       "previewable": true,
       "badge": "COMPACT",
+      "icon": "▤"
+    },
+    {
+      "id": "case-crystal-vertical",
+      "category": "case",
+      "slug": "case-crystal-vertical",
+      "name": "Crystal 70 White",
+      "brand": "HYTE style",
+      "specs": "ATX · upright graphics card · GPU clearance 390 mm · cooler height 180 mm",
+      "price": 299,
+      "wattage": 0,
+      "maxGpuLength": 390,
+      "maxCoolerHeight": 180,
+      "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
+      "formFactor": "ATX",
+      "previewable": true,
+      "icon": "▤"
+    },
+    {
+      "id": "case-open-frame",
+      "category": "case",
+      "slug": "case-open-frame",
+      "name": "Open Frame P6",
+      "brand": "Thermaltake style",
+      "specs": "ATX · open display stand · GPU clearance 390 mm · cooler height 175 mm",
+      "price": 269,
+      "wattage": 0,
+      "maxGpuLength": 390,
+      "maxCoolerHeight": 175,
+      "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
+      "formFactor": "ATX",
+      "previewable": true,
       "icon": "▤"
     }
   ]

@@ -381,8 +381,6 @@
       "maxCoolerHeight": 167,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/lain_li_pc_case.glb",
-      "modelSizeMB": 6.6,
       "previewable": true,
       "icon": "▤"
     },
@@ -399,8 +397,6 @@
       "maxCoolerHeight": 165,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/gaming_pc_case.glb",
-      "modelSizeMB": 16.9,
       "previewable": true,
       "icon": "▤"
     },
@@ -417,8 +413,6 @@
       "maxCoolerHeight": 180,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/gaming_pc_free_download.glb",
-      "modelSizeMB": 0.62,
       "previewable": true,
       "icon": "▤"
     },
@@ -434,8 +428,6 @@
       "maxCoolerHeight": 160,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "modelUrl": "/models/cases/cabinet.glb",
-      "modelSizeMB": 31.4,
       "previewable": true,
       "icon": "▤"
     },
@@ -452,8 +444,6 @@
       "maxCoolerHeight": 155,
       "supportedFormFactors": ["mATX", "Mini-ITX"],
       "formFactor": "mATX",
-      "modelUrl": "/models/cases/basic_pc_case.glb",
-      "modelSizeMB": 4.6,
       "previewable": true,
       "badge": "COMPACT",
       "icon": "▤"

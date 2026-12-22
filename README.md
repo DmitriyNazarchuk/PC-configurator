@@ -24,7 +24,7 @@ The project is built with React, Redux Toolkit, Vite, Three.js, and a small Node
 | --- | --- |
 | UI | React, CSS, Vite |
 | Client state | Redux Toolkit |
-| 3D preview | Three.js with GLTF models |
+| 3D preview | Three.js; every part, case and peripheral is modelled in code (`src/models/`) |
 | API | Node.js local server and Vercel functions |
 | Catalog | JSON files under `data/` |
 | Shared domain logic | `lib/catalog.js` and `lib/share-build.js` |
@@ -66,10 +66,6 @@ The production server listens on `http://localhost:4173` by default.
 
 Import this repository and use the Vite preset, `pnpm build` as the build command, and `dist` as the output directory. No environment variables or database are required for the demo. Vercel publishes the functions under `api/` alongside the frontend.
 
-The build script copies case models from `models/cases/` into `public/models/cases/` before Vite builds the site.
-
 ## Demo data and limitations
 
 Catalog prices and specifications are sample GBP values, not live retailer data. EUR and USD amounts use a fixed approximate conversion from GBP based on the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) dated 15 December 2026; rates are not fetched live. Compatibility checks cover the properties represented in the local catalog, and power draw is an estimate. Treat the results as a demo, not purchasing advice.
-
-The five source GLB models currently total about 60 MB. Optimize models before adding more, and check each model's license and attribution requirements before publishing it.

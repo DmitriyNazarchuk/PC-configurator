@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BuildCredits, fpsLabel } from './BuildsPage.jsx';
+import { fpsLabel } from './BuildsPage.jsx';
 import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
 import PartIcon from './components/PartIcon.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import { getCuratedBuild, getCuratedBuilds } from './curatedBuilds.js';
 import { SETUP_FEE_GBP, formatMoney } from './constants.js';
 import { usePreferences } from './hooks/usePreferences.js';
+import { usePagePreview } from './hooks/usePreview.js';
 import { createTranslator } from './i18n.js';
 import './landing.css';
 import './builds.css';
@@ -41,7 +42,7 @@ export default function BuildDetailPage() {
     [id, language],
   );
   const [copied, setCopied] = useState(false);
-  const [previewMode, setPreviewMode] = useState('3d');
+  const preview = usePagePreview(id);
   const money = (amount) => formatMoney(amount, currency, language);
   const categoryLabel = (category) => t(`category${category[0].toUpperCase()}${category.slice(1)}`);
 
@@ -82,7 +83,7 @@ export default function BuildDetailPage() {
           <section className="detail-hero" style={{ '--accent': build.accent }}>
             <BuildModel
               build={build}
-              mode={previewMode}
+              preview={preview}
               interactive
               t={t}
               className="detail-stage"
@@ -90,7 +91,7 @@ export default function BuildDetailPage() {
             >
               {({ resetView, ready }) => (
                 <>
-                  <PreviewToggle mode={previewMode} onChange={setPreviewMode} t={t} />
+                  <PreviewToggle mode={preview.shown} onChange={preview.choose} t={t} />
                   {ready && (
                     <div className="detail-stage-bar">
                       <span>{t('previewControls')}</span>
@@ -250,10 +251,6 @@ export default function BuildDetailPage() {
               </a>
             </div>
           </section>
-
-          <footer className="builds-footer">
-            <BuildCredits builds={[build]} t={t} />
-          </footer>
         </>
       )}
     </main>

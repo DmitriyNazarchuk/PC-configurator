@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { BuildCredits } from './BuildsPage.jsx';
+import React, { useEffect, useMemo } from 'react';
 import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
 import { formatMoney } from './constants.js';
 import { usePreferences } from './hooks/usePreferences.js';
+import { usePagePreview } from './hooks/usePreview.js';
 import { createTranslator } from './i18n.js';
 import { PERIPHERALS, getPeripheral } from './peripherals.js';
 import './landing.css';
@@ -13,13 +13,9 @@ export default function PeripheralPage() {
   const { preferences, updatePreference } = usePreferences();
   const { language, currency } = preferences;
   const t = useMemo(() => createTranslator(language), [language]);
-  const [mode, setMode] = useState('3d');
-  const item = useMemo(() => {
-    const id = window.location.pathname.split('/')[2] || '';
-    const found = getPeripheral(id);
-    // The list uses a tighter fill; the large stage leaves some air around the model.
-    return found && { ...found, view: { ...found.view, fill: 1 } };
-  }, []);
+  const id = window.location.pathname.split('/')[2] || '';
+  const item = getPeripheral(id);
+  const preview = usePagePreview(id);
   const money = (amount) => formatMoney(amount, currency, language);
 
   useEffect(() => {
@@ -66,7 +62,7 @@ export default function PeripheralPage() {
       <section className="detail-hero" style={{ '--accent': item.accent }}>
         <BuildModel
           build={item}
-          mode={mode}
+          preview={preview}
           interactive
           t={t}
           className="detail-stage"
@@ -74,7 +70,7 @@ export default function PeripheralPage() {
         >
           {({ resetView, ready }) => (
             <>
-              <PreviewToggle mode={mode} onChange={setMode} t={t} />
+              <PreviewToggle mode={preview.shown} onChange={preview.choose} t={t} />
               {ready && (
                 <div className="detail-stage-bar">
                   <span>{t('previewControls')}</span>
@@ -127,10 +123,6 @@ export default function PeripheralPage() {
           ))}
         </ul>
       </section>
-
-      <footer className="builds-footer">
-        <BuildCredits builds={[item, ...others]} t={t} />
-      </footer>
     </main>
   );
 }
