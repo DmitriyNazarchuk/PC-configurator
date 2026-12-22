@@ -14,6 +14,8 @@ const MyBuildsPage = React.lazy(() => import('./MyBuildsPage.jsx'));
 const ComponentsPage = React.lazy(() => import('./ComponentsPage.jsx'));
 const PeripheralsPage = React.lazy(() => import('./PeripheralsPage.jsx'));
 const PeripheralPage = React.lazy(() => import('./PeripheralPage.jsx'));
+const GuidesPage = React.lazy(() => import('./GuidesPage.jsx'));
+const GuidePage = React.lazy(() => import('./GuidePage.jsx'));
 
 function pickPage() {
   const { pathname, hash } = window.location;
@@ -26,6 +28,8 @@ function pickPage() {
   if (/^\/components\/?$/.test(pathname)) return ComponentsPage;
   if (/^\/peripherals\/?$/.test(pathname)) return PeripheralsPage;
   if (pathname.startsWith('/peripheral/')) return PeripheralPage;
+  if (/^\/guides\/?$/.test(pathname)) return GuidesPage;
+  if (pathname.startsWith('/guides/')) return GuidePage;
   return LandingPage;
 }
 

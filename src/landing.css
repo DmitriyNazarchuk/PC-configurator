@@ -218,9 +218,6 @@
 @keyframes glow-breathe { from { opacity: .55; transform: scale(.93); } to { opacity: 1; transform: scale(1.08); } }
 @media (max-width: 920px) {
   .landing-page { width: min(100%, 1400px); padding-inline: 20px; }
-  .landing-header { height: auto; min-height: 70px; gap: 16px; }
-  .landing-nav { gap: 18px; }
-  .landing-actions { gap: 5px; }
   .landing-cta.small { display: none; }
   .landing-hero { min-height: 590px; grid-template-columns: 1fr 1fr; }
   .landing-features { grid-template-columns: max-content max-content; }
@@ -229,11 +226,7 @@
 }
 @media (max-width: 640px) {
   .landing-page { width: 100%; padding-inline: 13px; }
-  .landing-header { height: 60px; min-height: 60px; align-items: center; gap: 8px; flex-wrap: nowrap; }
   .landing-brand { gap: 7px; }
-  .landing-nav { display: none; }
-  .landing-actions { flex: 0 0 auto; margin-left: auto; }
-  .landing-preferences { flex-wrap: nowrap; gap: 2px; white-space: nowrap; }
   .landing-hero { min-height: 0; grid-template-columns: 1fr; padding-bottom: 26px; }
   .hero-copy { padding: 48px 0 0; }
   .landing-eyebrow { margin-bottom: 16px; font-size: 9px; }

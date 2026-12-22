@@ -1,11 +1,31 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CURRENCIES } from '../constants.js';
-import MyBuildsLink from './MyBuildsLink.jsx';
+import { useSavedBuilds } from '../hooks/useSavedBuilds.js';
+import './site-header.css';
+
+const LINKS = [
+  ['builder', '/builder', 'navBuilder'],
+  ['builds', '/builds', 'navBuilds'],
+  ['my-builds', '/my-builds', 'navMyBuilds'],
+  ['components', '/components', 'navComponents'],
+  ['peripherals', '/peripherals', 'navPeripherals'],
+  ['guides', '/guides', 'navGuides'],
+];
+
+function NavLinks({ t, active }) {
+  const saved = useSavedBuilds().length;
+  return LINKS.map(([name, href, key]) => (
+    <a key={name} href={href} aria-current={active === name ? 'page' : undefined}>
+      {t(key)}
+      {name === 'my-builds' && saved > 0 && <span className="nav-count">{saved}</span>}
+    </a>
+  ));
+}
 
 function Preferences({ t, preferences, updatePreference, showCurrency }) {
   const { language, theme, currency } = preferences;
   return (
-    <div className="landing-preferences" aria-label={t('preferences')}>
+    <div className="landing-preferences" role="group" aria-label={t('preferences')}>
       <button
         type="button"
         className="theme-icon-button"
@@ -29,6 +49,7 @@ function Preferences({ t, preferences, updatePreference, showCurrency }) {
         type="button"
         className="preference-toggle"
         aria-label={`${t('language')}: ${language.toUpperCase()}`}
+        title={t('language')}
         onClick={() => updatePreference('language', language === 'en' ? 'sl' : 'en')}
       >
         {language.toUpperCase()}
@@ -38,6 +59,7 @@ function Preferences({ t, preferences, updatePreference, showCurrency }) {
           type="button"
           className="preference-toggle"
           aria-label={`${t('currency')}: ${currency}`}
+          title={t('currency')}
           onClick={() =>
             updatePreference(
               'currency',
@@ -52,6 +74,8 @@ function Preferences({ t, preferences, updatePreference, showCurrency }) {
   );
 }
 
+// One header for the whole site. The links are in a row where they fit and behind a menu button
+// on narrower screens; on phones the preferences move into the menu too (site-header.css).
 export default function SiteHeader({
   t,
   preferences,
@@ -59,13 +83,41 @@ export default function SiteHeader({
   active,
   showCurrency = false,
 }) {
-  const link = (href, key, name) => (
-    <a href={href} aria-current={active === name ? 'page' : undefined}>
-      {t(key)}
-    </a>
+  const [open, setOpen] = useState(false);
+  const headerRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    const onOutside = (event) => {
+      if (!headerRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onOutside);
+    document.addEventListener('focusin', onOutside);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onOutside);
+      document.removeEventListener('focusin', onOutside);
+    };
+  }, [open]);
+
+  const controls = (
+    <Preferences
+      t={t}
+      preferences={preferences}
+      updatePreference={updatePreference}
+      showCurrency={showCurrency}
+    />
   );
+
   return (
-    <header className="top landing-header">
+    <header ref={headerRef} className={`top landing-header site-header ${open ? 'is-open' : ''}`}>
       <a className="brand landing-brand" href="/" aria-label={t('homeLabel')}>
         <span className="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
@@ -78,19 +130,27 @@ export default function SiteHeader({
         </span>
       </a>
       <nav className="landing-nav" aria-label={t('mainNavigation')}>
-        {link('/builder', 'navBuilder', 'builder')}
-        {link('/builds', 'navBuilds', 'builds')}
-        <MyBuildsLink t={t} active={active === 'my-builds'} />
-        {link('/components', 'navComponents', 'components')}
-        {link('/peripherals', 'navPeripherals', 'peripherals')}
+        <NavLinks t={t} active={active} />
       </nav>
       <div className="landing-actions">
-        <Preferences
-          t={t}
-          preferences={preferences}
-          updatePreference={updatePreference}
-          showCurrency={showCurrency}
-        />
+        {controls}
+        <button
+          ref={buttonRef}
+          type="button"
+          className="menu-button"
+          aria-expanded={open}
+          aria-controls="site-menu"
+          aria-label={t(open ? 'closeMenu' : 'openMenu')}
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true" />
+        </button>
+      </div>
+      <div id="site-menu" className="site-menu" hidden={!open}>
+        <nav aria-label={t('mainNavigation')}>
+          <NavLinks t={t} active={active} />
+        </nav>
+        {controls}
       </div>
     </header>
   );

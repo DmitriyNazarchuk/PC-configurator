@@ -1,0 +1,119 @@
+/* Shared header: a row of links on wide screens, a menu button below 1080px, and on phones the
+   preferences move into the menu as well. Two classes per selector: older sheets load later. */
+.site-header.top {
+  position: relative;
+  z-index: 30;
+  height: 70px;
+  min-height: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 24px;
+  padding: 0;
+}
+.site-header a { text-decoration: none; }
+.site-header .landing-nav { gap: clamp(16px, 2.2vw, 38px); white-space: nowrap; }
+.site-header .landing-nav a { position: relative; color: var(--muted); }
+.site-header .landing-nav a:hover { color: var(--lime); }
+.site-header .landing-nav a[aria-current='page'] { color: var(--text); }
+.site-header .landing-nav a[aria-current='page']::after { position: absolute; right: 0; bottom: -7px; left: 0; }
+.site-header .landing-actions { flex: none; gap: 10px; }
+.site-header .landing-preferences { flex-wrap: nowrap; gap: 10px; }
+
+.site-header .menu-button {
+  position: relative;
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+.site-header .menu-button:hover, .site-header.is-open .menu-button { border-color: var(--lime); }
+.site-header .menu-button:focus-visible, .site-menu a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.menu-button span, .menu-button span::before, .menu-button span::after {
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 200ms ease, background-color 120ms ease;
+}
+.menu-button span { top: 50%; margin-top: -1px; }
+.menu-button span::before, .menu-button span::after { top: 0; content: ''; }
+.menu-button span::before { transform: translateY(-6px); }
+.menu-button span::after { transform: translateY(6px); }
+.is-open .menu-button span { background-color: transparent; }
+.is-open .menu-button span::before, .is-open .menu-button span::after { background-color: var(--text); }
+.is-open .menu-button span::before { transform: rotate(45deg); }
+.is-open .menu-button span::after { transform: rotate(-45deg); }
+
+.site-menu {
+  position: absolute;
+  top: calc(100% - 6px);
+  right: 0;
+  display: none;
+  width: min(320px, 100%);
+  max-height: calc(100vh - 84px);
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #121512;
+  box-shadow: 0 24px 60px #000a;
+  animation: menu-in 160ms ease;
+}
+:root[data-theme='light'] .site-menu { background: #fbfaf7; box-shadow: 0 24px 60px #3a352c33; }
+.site-menu nav { display: grid; }
+.site-menu nav a {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.site-menu nav a:hover { background: color-mix(in srgb, var(--lime) 9%, transparent); }
+.site-menu nav a[aria-current='page'] {
+  background: color-mix(in srgb, var(--lime) 14%, transparent);
+  box-shadow: inset 3px 0 var(--lime);
+}
+.site-menu .nav-count { margin-left: auto; }
+.site-menu .landing-preferences { display: none; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (max-width: 1080px) {
+  .site-header .landing-nav { display: none; }
+  .site-header .menu-button { display: block; }
+  .site-menu:not([hidden]) { display: block; }
+}
+@media (max-width: 640px) {
+  .site-header.top { height: 62px; }
+  .site-header .landing-actions > .landing-preferences { display: none; }
+  .site-menu { width: 100%; }
+  .site-menu nav a { min-height: 50px; font-size: 15px; }
+  .site-menu .landing-preferences {
+    display: flex;
+    margin-top: 8px;
+    padding: 10px 8px 4px;
+    border-top: 1px solid var(--line);
+  }
+  .site-menu .theme-icon-button { width: 44px; height: 44px; }
+  .site-menu .preference-toggle { height: 44px; flex: 1; border-color: var(--line); font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-menu { animation: none; }
+  .menu-button span::before, .menu-button span::after { transition: none; }
+}

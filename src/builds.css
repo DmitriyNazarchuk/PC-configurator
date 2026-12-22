@@ -657,13 +657,6 @@
 }
 .saved-toast button { min-height: 30px; padding: 0 12px; color: var(--lime); }
 
-/* Phones: the three links get a row of their own under the brand and preferences. */
-@media (max-width: 640px) {
-  .landing-page .landing-header { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 8px; }
-  .landing-header .landing-nav { display: flex; order: 3; width: 100%; justify-content: space-around; gap: 8px; padding: 10px 0 8px; font-size: 12px; }
-  .landing-header .landing-actions { margin-left: auto; }
-}
-
 /* Phones compare two builds side by side; the labels take less room. */
 @media (max-width: 640px) {
   .compare-table tr > :nth-child(4) { display: none; }
@@ -748,11 +741,6 @@
 @media (max-width: 640px) {
   .peripherals-grid { grid-template-columns: minmax(0, 1fr); }
 }
-/* Five links: on phones they share one row that can scroll if a label is long. */
-@media (max-width: 640px) {
-  .landing-header .landing-nav { justify-content: space-between; gap: 6px; overflow-x: auto; font-size: 11px; white-space: nowrap; scrollbar-width: none; }
-}
-
 /* The whole card opens the device; the Photo / 3D switch stays above that link. */
 .peripheral-card { position: relative; transition: border-color 180ms ease; }
 .peripheral-card:hover, .peripheral-card:focus-within { border-color: var(--accent, var(--lime)); }

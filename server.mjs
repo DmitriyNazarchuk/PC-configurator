@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import health from './api/health.js';
+import news from './api/news.js';
 import categories from './api/categories.js';
 import components from './api/components.js';
 import saveBuild from './api/builds/index.js';
@@ -37,6 +38,7 @@ const apiRoutes = {
   '/api/health': health,
   '/api/categories': categories,
   '/api/components': components,
+  '/api/news': news,
   '/api/builds': saveBuild,
   '/api/builds/check': checkBuild,
 };

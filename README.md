@@ -58,6 +58,7 @@ The production server listens on `http://localhost:4173` by default.
 | `GET` | `/api/health` | Service health |
 | `GET` | `/api/categories` | Component categories |
 | `GET` | `/api/components` | Catalog; optional category, search, sort, and selected IDs for per-option compatibility notes |
+| `GET` | `/api/news` | Hardware headlines for `/guides`, read from public RSS feeds and cached for 30 minutes |
 | `POST` | `/api/builds/check` | Validate component IDs and summarize a build |
 | `POST` | `/api/builds` | Create a shareable build |
 | `GET` | `/api/builds/:id` | Resolve a shared build |

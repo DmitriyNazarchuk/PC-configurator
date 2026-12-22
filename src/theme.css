@@ -1,13 +1,3 @@
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.preference-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .preference-toggle {
   display: inline-flex;
   align-items: center;
@@ -73,25 +63,12 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .top-right {
-    gap: 8px;
-  }
 }
 
 @media (max-width: 520px) {
   .top {
     min-height: 0;
     align-items: flex-start;
-  }
-  .top-right {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .preference-controls {
-    justify-content: flex-end;
-    gap: 5px;
   }
   .catalog-source {
     align-self: flex-end;
@@ -831,9 +808,7 @@ body {
   .app .top { align-items:center; }
   .app { padding-inline:11px; }
   .top { min-height:58px; height:auto; }
-  .top-right { width:auto; flex-direction:row; align-items:center; }
   .catalog-source { display:none; }
-  .preference-controls { gap:3px; }
   .builder-titlebar { padding:18px 0 14px; }
   .builder-title-copy h1 { font-size:24px; }
   .builder-title-actions .btn { flex:1; }
@@ -2019,16 +1994,6 @@ body:has(.builder-workspace) .network-background { opacity:.18; }
   .option-price-block { grid-column:2; grid-row:2; justify-items:start; display:flex; align-items:baseline; gap:8px; }
 }
 
-/* Builder header navigation, matching the landing and builds pages. */
-.top-nav { display:flex; align-items:center; gap:clamp(18px,3vw,42px); font-size:12px; font-weight:600; }
-.top-nav a { color:var(--muted); text-decoration:none; transition:color 180ms ease; }
-.top-nav a:hover { color:var(--lime); }
-.top-nav a[aria-current='page'] { color:var(--text); }
-.top-nav a[aria-current='page']::after { display:block; height:2px; margin-top:4px; border-radius:2px; background:var(--lime); content:''; }
-@media (max-width:640px) {
-  .top .top-nav { order:3; width:100%; justify-content:space-around; gap:8px; padding:6px 0 2px; }
-  .top .top-right { margin-left:auto; }
-}
 
 /* Saved-build counter beside the "My builds" link. */
 .nav-count { display:inline-block; min-width:16px; margin-left:6px; padding:1px 4px; border-radius:999px; background:var(--lime); color:#0b100f; font-size:10px; line-height:14px; text-align:center; }

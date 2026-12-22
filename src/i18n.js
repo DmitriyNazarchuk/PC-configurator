@@ -17,6 +17,31 @@ const messages = {
 
 
     navPeripherals: 'Peripherals',
+    navGuides: 'Guides',
+    openMenu: 'Open the menu',
+    closeMenu: 'Close the menu',
+    guidesPageTitle: 'PC guides — BuildLab',
+    guidesHeadline: 'How to choose the parts',
+    guidesLede: 'Short guides without marketing: what matters, what does not, and what to check before you pay.',
+    guidesStart: 'Start here',
+    guidesParts: 'Part by part',
+    guideStartLabel: 'Basics',
+    guideUpdated: 'Updated',
+    guideContents: 'In this guide',
+    guideShort: 'In short',
+    guideSources: 'Sources',
+    guideRelated: 'Read next',
+    guideOpenCatalog: 'Catalog: {type}',
+    guideOpenBuilds: 'See ready builds',
+    guideOpenBuilder: 'Open the 3D builder',
+    guideLoading: 'Loading the guide…',
+    guideLoadFailed: 'The guide could not be loaded. Refresh the page.',
+    guideNotFound: 'This guide was not found',
+    newsTitle: 'Fresh from hardware sites',
+    newsNote: 'Headlines in English. The links open the original article.',
+    newsLoading: 'Loading headlines…',
+    newsFailed: 'No headlines right now. The guides work without them.',
+    opensNewTab: 'opens in a new tab',
 
 
 
@@ -367,6 +392,31 @@ const messages = {
 
 
     navPeripherals: 'Periferija',
+    navGuides: 'Vodniki',
+    openMenu: 'Odpri meni',
+    closeMenu: 'Zapri meni',
+    guidesPageTitle: 'Vodniki za računalnik — BuildLab',
+    guidesHeadline: 'Kako izbrati dele',
+    guidesLede: 'Kratki vodniki brez oglaševanja: kaj je pomembno, kaj ni in kaj preveriti pred nakupom.',
+    guidesStart: 'Začni tukaj',
+    guidesParts: 'Del za delom',
+    guideStartLabel: 'Osnove',
+    guideUpdated: 'Posodobljeno',
+    guideContents: 'V tem vodniku',
+    guideShort: 'Na kratko',
+    guideSources: 'Viri',
+    guideRelated: 'Preberi še',
+    guideOpenCatalog: 'Katalog: {type}',
+    guideOpenBuilds: 'Poglej pripravljene sestave',
+    guideOpenBuilder: 'Odpri 3D-sestavljalnik',
+    guideLoading: 'Nalaganje vodnika …',
+    guideLoadFailed: 'Vodnika ni bilo mogoče naložiti. Osveži stran.',
+    guideNotFound: 'Tega vodnika ni bilo mogoče najti',
+    newsTitle: 'Sveže s portalov o strojni opremi',
+    newsNote: 'Naslovi so v angleščini. Povezave odprejo izvirni članek.',
+    newsLoading: 'Nalaganje naslovov …',
+    newsFailed: 'Trenutno ni naslovov. Vodniki delujejo tudi brez njih.',
+    opensNewTab: 'odpre se v novem zavihku',
 
 
 
