@@ -1,5 +1,6 @@
-// Three mice. Each body is one smooth mathematical shape; the buttons, grips and covers are
-// pieces cut out of that surface, with real gaps between them and a dark core underneath.
+// Three mice: Logitech G PRO X3 SUPERSTRIKE, Razer DeathAdder V4 Pro and SteelSeries Rival 3.
+// Each body is one smooth mathematical shape; the shell and the buttons are pieces cut out of that
+// surface, with real gaps between them and a dark core underneath.
 import * as THREE from 'three';
 import { usbEnd } from './keyboards.js';
 import { profile, smooth } from './loft.js';
@@ -20,7 +21,8 @@ function createShape(o) {
     const end = Math.min(0.99999, Math.abs(l));
     const n = l < 0 ? o.heel : o.nose;
     const round = (1 - end ** n) ** (1 / n);
-    const drop = l < 0 ? round : (1 - end ** o.noseTop) ** (1 / o.noseTop);
+    const drop =
+      l < 0 ? (1 - end ** o.heelTop) ** (1 / o.heelTop) : (1 - end ** o.noseTop) ** (1 / o.noseTop);
     const thumb = Math.cos(a) >= 0;
     const power = 2 / o.section;
     const across = Math.abs(Math.cos(a)) ** power;
@@ -36,7 +38,14 @@ function createShape(o) {
     // Shallow channels for the two fingers.
     const channel = o.channel * smooth(l, 0.05, 0.75) * up;
     for (const c of [-1, 1]) y -= channel * Math.exp(-(((side * x - c * 15.5) / 8) ** 2));
-    return [side * x * MM, y * MM, (l * o.length * MM) / 2];
+    // A raised spine runs between the buttons.
+    if (o.spine) y += o.spine * smooth(l, -0.1, 0.35) * up * (1 - smooth(Math.abs(x), 5.6, 9.5));
+    // At the nose the corners are swept back and the lower lip recedes under the buttons.
+    let z = (l * o.length) / 2;
+    const front = smooth(l, 0.55, 1);
+    if (o.rake) z -= o.rake * front * (Math.abs(x) / 30) ** 1.7;
+    if (o.under) z -= o.under * front * (1 - Math.min(1, (y - o.base) / o.height(l)));
+    return [side * x * MM, y * MM, z * MM];
   };
   const normal = (l, a) => {
     const e = 0.004;
@@ -62,9 +71,12 @@ function createShape(o) {
     normal,
     /** Angle at which the surface is x mm from the middle. */
     atX: (x) => remember((l) => search(0, Math.PI, (a) => point(l, a)[0] > x * MM)),
-    /** Angle at which the thumb side (side = 1) or outer side (-1) is y mm high. */
-    atY: (side, y) =>
-      remember((l) => {
+    /**
+     * Angle at which the thumb side (side = 1) or outer side (-1) is y mm high; `exact` looks it
+     * up every time, for lines that close around the heel.
+     */
+    atY: (side, y, exact) =>
+      (exact ? (find) => find : remember)((l) => {
         const wanted = (typeof y === 'function' ? y(l) : y) * MM;
         const a = search(
           0,
@@ -112,7 +124,7 @@ const remember = (find) => {
   };
 };
 
-const value = (v, at) => (typeof v === 'function' ? v(at) : v);
+const value = (v, ...at) => (typeof v === 'function' ? v(...at) : v);
 
 /**
  * Piece of the surface between l = [from, to] and a = [from, to]; the limits may be functions of
@@ -146,12 +158,13 @@ function patchGeometry(
       const place = at(u, v);
       const n = shape.normal(...place);
       const rim = depth && (i === 0 || j === 0 || i === cu - 1 || j === cv - 1);
-      const rise = value(lift, place[0]) - (rim ? edge * 0.5 : 0);
+      const rise = value(lift, ...place) - (rim ? edge * 0.5 : 0);
       positions.push(...add(shape.point(...place), n, rise));
       normals.push(n);
       const [x, y, z] = shape.point(...place);
       // Prints are stretched once over the piece; grips keep one scale over the whole body.
-      uvs.push(...(stretch ? [v, u] : [z, y - Math.abs(x)]));
+      const turned = { thumb: [1 - u, v], outer: [u, 1 - v] }[stretch] || [v, u];
+      uvs.push(...(stretch ? turned : [z, y - Math.abs(x)]));
     }),
   );
   const id = (i, j) => j * cu + i;
@@ -219,14 +232,17 @@ function createMouse(assets, options) {
 }
 
 /** Dark inner body that shows in the gaps, sunk deeper around the wheel. */
-function core({ patch }, material, depth, wheel) {
+function core({ shape, patch }, material, depth, wheel) {
   patch(material, {
-    l: [-0.9995, 0.9995],
+    l: [-0.9995, 0.962],
     a: [0, Math.PI],
     nu: 56,
     nv: 36,
     depth: 0,
-    lift: (l) => -depth - (wheel ? 0.0016 * (1 - smooth(Math.abs(l - wheel), 0.12, 0.2)) : 0),
+    lift: (l, a) => {
+      const beside = Math.abs(shape.point(l, a)[0]) / MM;
+      return -depth - 0.004 * smooth(l, wheel - 0.24, wheel - 0.16) * (1 - smooth(beside, 5, 8));
+    },
   });
 }
 
@@ -287,15 +303,16 @@ function wheel(
 /** Underside: base plate, glide feet, sensor window, label and screws. */
 function underside({ b, shape, assets }, material, { feet = 0xe9ecef, label }) {
   const outline = [];
-  for (let i = 0; i <= 40; i += 1) outline.push(shape.point(-0.985 + (1.97 * i) / 40, 0));
-  for (let i = 40; i >= 0; i -= 1) outline.push(shape.point(-0.985 + (1.97 * i) / 40, Math.PI));
+  const stops = bow(HEEL, 0.972, 44);
+  stops.forEach((l) => outline.push(shape.point(l, 0)));
+  stops.reverse().forEach((l) => outline.push(shape.point(l, Math.PI)));
   const scaled = (k) => ({ points: outline.map(([x, , z]) => [x * k, z * k]) });
   const y = shape.base * MM;
   b.plate('y', y + 0.0006, 0.0018, scaled(0.985), [], material, { bevel: 0.0005 });
   const glide = assets.std(feet, 0.35, 0);
   const half = (shape.length * MM) / 2;
   for (const [z, w, d] of [
-    [half * 0.8, 0.026, 0.0075],
+    [half * 0.8 - ((shape.under || 0) + (shape.rake || 0) * 0.3) * MM, 0.026, 0.0075],
     [-half * 0.78, 0.032, 0.0095],
   ])
     b.plate('y', y - 0.0011, 0.0008, [-w / 2, z - d / 2, w / 2, z + d / 2, d * 0.48], [], glide, {
@@ -338,235 +355,6 @@ function underside({ b, shape, assets }, material, { feet = 0xe9ecef, label }) {
   );
 }
 
-const triangleTile = (ctx, w, h) => {
-  ctx.fillStyle = '#777';
-  ctx.fillRect(0, 0, w, h);
-  for (const [points, tone] of [
-    [
-      [
-        [0, 0],
-        [w, 0],
-        [w / 2, h / 2],
-      ],
-      '#ffffff',
-    ],
-    [
-      [
-        [0, h],
-        [w, h],
-        [w / 2, h / 2],
-      ],
-      '#1e1e1e',
-    ],
-    [
-      [
-        [0, 0],
-        [w / 2, h / 2],
-        [0, h],
-      ],
-      '#a8a8a8',
-    ],
-    [
-      [
-        [w, 0],
-        [w / 2, h / 2],
-        [w, h],
-      ],
-      '#555555',
-    ],
-  ]) {
-    ctx.fillStyle = tone;
-    ctx.beginPath();
-    points.forEach((p) => ctx.lineTo(...p));
-    ctx.fill();
-  }
-};
-const hexTile = (ctx, w, h) => {
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#fff';
-  const r = w * 0.3;
-  for (const [x, y] of [
-    [0, 0],
-    [w, 0],
-    [0, h],
-    [w, h],
-    [w / 2, h / 2],
-  ]) {
-    ctx.beginPath();
-    for (let i = 0; i < 6; i += 1) {
-      const a = (i * Math.PI) / 3 + Math.PI / 6;
-      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 1.0);
-    }
-    ctx.fill();
-  }
-};
-
-/* ------------------------------------------------------------------ A4Tech Bloody V7 */
-
-export function buildBloodyMouse(assets) {
-  const mouse = createMouse(assets, {
-    length: 125,
-    base: 2.4,
-    heel: 2.35,
-    nose: 6,
-    noseTop: 9,
-    section: 2.55,
-    lean: 0.13,
-    tilt: 0.03,
-    channel: 2.2,
-    thumb: profile([
-      [-1, 34],
-      [-0.5, 34.5],
-      [0.1, 30.5],
-      [0.55, 31],
-      [1, 33],
-    ]),
-    outer: profile([
-      [-1, 34],
-      [-0.5, 35],
-      [0.1, 32.5],
-      [0.55, 32.5],
-      [1, 33.5],
-    ]),
-    height: profile([
-      [-1, 34],
-      [-0.35, 37],
-      [0.15, 33],
-      [0.6, 24.5],
-      [1, 16.5],
-    ]),
-    pinch: (l) => 3.2 * Math.exp(-(((l - 0.15) / 0.4) ** 2)),
-  });
-  const { b, shape, patch, print } = mouse;
-  const black = assets.coat(0x232529, { rough: 0.44, metal: 0.12, grain: 0.1 });
-  const gloss = assets.std(0x0d0e10, 0.16, 0.25);
-  const dark = assets.std(0x08090a, 0.8, 0);
-  const red = assets.glow(0xff0a04, 1.5);
-  const rubber = assets.grip('hex', 0x202124, [0.0036, 0.0062], hexTile, { relief: 2.2 });
-  core(mouse, dark, 0.0013, 0.62);
-
-  const seam = profile([
-    [-1, 11],
-    [-0.5, 17],
-    [0, 18.5],
-    [0.5, 15.5],
-    [1, 11.5],
-  ]);
-  const line = 0.07;
-  // Palm rest, split from the buttons by a line of light shaped like a fang.
-  const fang = (v) =>
-    0.075 - 0.12 * Math.max(0, 1 - Math.abs(v - 0.5) * 5) + 0.05 * Math.abs(2 * v - 1) ** 2;
-  patch(black, { l: [-0.988, fang], a: [shape.atY(1, seam), shape.atY(-1, seam)], nu: 34, nv: 34 });
-  patch(
-    red,
-    {
-      l: [(v) => fang(v) + 0.003, (v) => fang(v) + 0.019],
-      a: [shape.atY(1, seam), shape.atY(-1, seam)],
-      nu: 2,
-      nv: 34,
-      lift: -0.0005,
-      depth: 0.0006,
-      edge: 0.0001,
-    },
-    { shadow: false },
-  );
-  const front = 0.985;
-  for (const s of [1, -1]) {
-    const inner = shape.atX(s * 5.6);
-    const outer = shape.atY(s, (l) => seam(l) + 0.35);
-    patch(black, {
-      l: [(v) => fang(s > 0 ? v * 0.42 : 0.58 + v * 0.42) + line * 0.36, front],
-      a: s > 0 ? [outer, inner] : [inner, outer],
-      nu: 28,
-      nv: 13,
-      lift: 0.0002,
-    });
-  }
-  // Spine with the fire keys that made this series known.
-  patch(gloss, { l: [0.8, front], a: [shape.atX(5), shape.atX(-5)], nu: 8, nv: 6 });
-  patch(gloss, { l: [0.015, 0.44], a: [shape.atX(5), shape.atX(-5)], nu: 10, nv: 6 });
-  [0.1, 0.21, 0.32].forEach((l, i) => {
-    patch(black, {
-      l: [l - 0.045, l + 0.045],
-      a: [shape.atX(3.9), shape.atX(-3.9)],
-      nu: 5,
-      nv: 5,
-      lift: 0.0013,
-      corner: 0.35,
-    });
-    print(
-      assets.artwork(
-        `fire-${i}`,
-        64,
-        64,
-        (ctx, w, h) => {
-          ctx.fillStyle = '#ff1206';
-          for (let k = 0; k <= i; k += 1) {
-            ctx.beginPath();
-            ctx.arc(w / 2 + (k - i / 2) * 18, h / 2, 7, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        },
-        { glow: 1.6 },
-      ),
-      l,
-      0,
-      5.4,
-      5.4,
-      0.00145,
-    );
-  });
-  wheel(mouse, { l: 0.62, tyre: assets.std(0x131416, 0.9, 0), rim: gloss, ring: red, out: 3.8 });
-
-  // Sides: hexagonal rubber, a glossy keel and two thumb buttons.
-  for (const s of [1, -1]) {
-    const span = (from, to) =>
-      s > 0 ? [shape.atY(1, from), shape.atY(1, to)] : [shape.atY(-1, to), shape.atY(-1, from)];
-    patch(rubber, {
-      l: [-0.955, 0.965],
-      a: span(6.4, (l) =>
-        s > 0
-          ? Math.min(
-              seam(l) - 0.5,
-              seam(l) - 0.5 - 6.6 * smooth(l, -0.42, -0.34) * (1 - smooth(l, 0.56, 0.64)),
-            )
-          : seam(l) - 0.5,
-      ),
-      nu: 44,
-      nv: 8,
-    });
-    patch(gloss, { l: [-0.93, 0.95], a: span(3, 6), nu: 36, nv: 3 });
-  }
-  for (const [from, to] of [
-    [-0.33, 0.1],
-    [0.12, 0.55],
-  ])
-    patch(gloss, {
-      l: [from, to],
-      a: [shape.atY(1, (l) => seam(l) - 6.2), shape.atY(1, (l) => seam(l) - 0.7)],
-      nu: 14,
-      nv: 6,
-      lift: 0.0013,
-      depth: 0.0026,
-      corner: 0.16,
-    });
-
-  print(assets.artwork('palm', 256, 256, drawPalm, { glow: 1 }), -0.52, 0, 25, 27);
-  // Metal glide armour at the nose.
-  const metal = assets.std(0xb4bac2, 0.28, 0.95);
-  const noseZ = (shape.length * MM) / 2;
-  for (const s of [-1, 1]) {
-    b.box(0.0155, 0.0024, 0.0085, metal, s * 0.0165, 0.0021, noseZ * 0.915, { bevel: 0.0007 });
-    b.rod('y', 0.0015, 0.0004, assets.std(0x33363b, 0.4, 0.9), s * 0.0205, 0.0034, noseZ * 0.945, {
-      sides: 12,
-    });
-  }
-  underside(mouse, black, { label: 'V7' });
-  cable(mouse, noseZ, black, assets.sleeve(0x3a1614, 60));
-  return b.build();
-}
-
 // Cable from the nose, looping back beside the mouse to its plug.
 function cable({ b, assets }, z, body, sleeve) {
   b.rod('z', 0.0035, 0.013, body, 0, 0.0088, z + 0.0045, { sides: 18, top: 0.0026 });
@@ -575,205 +363,19 @@ function cable({ b, assets }, z, body, sleeve) {
   b.tube(
     [
       [0, 0.0088, z + 0.009],
-      [0.0005, 0.0068, z + 0.02],
-      [-0.004, 0.0026, z + 0.036],
-      [-0.024, 0.002, z + 0.047],
-      [-0.049, 0.002, z + 0.036],
-      [-0.06, 0.002, z + 0.004],
-      [-0.0605, 0.003, z - 0.03],
-      [-0.0605, 0.0046, z - 0.044],
+      [0, 0.0066, z + 0.015],
+      [-0.005, 0.0026, z + 0.023],
+      [-0.02, 0.002, z + 0.028],
+      [-0.036, 0.002, z + 0.019],
+      [-0.0445, 0.002, z],
+      [-0.046, 0.003, z - 0.02],
+      [-0.046, 0.0046, z - 0.032],
     ],
     0.0018,
     sleeve,
     { segments: 72, sides: 9 },
   );
-  usbEnd(b, assets, body, -0.0605, z - 0.043, Math.PI / 2);
-}
-
-function drawPalm(ctx, w, h) {
-  ctx.fillStyle = '#ff1206';
-  const finger = (x, y, rx, ry, turn) => {
-    ctx.beginPath();
-    ctx.ellipse(x * w, y * h, rx * w, ry * h, turn, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  finger(0.5, 0.68, 0.2, 0.19, 0);
-  finger(0.31, 0.34, 0.052, 0.155, -0.22);
-  finger(0.44, 0.25, 0.055, 0.18, -0.06);
-  finger(0.575, 0.26, 0.055, 0.175, 0.08);
-  finger(0.7, 0.35, 0.05, 0.145, 0.26);
-  finger(0.2, 0.58, 0.052, 0.14, -0.85);
-  // Worn like a hand print.
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.lineWidth = w * 0.016;
-  for (let i = 0; i < 9; i += 1) {
-    ctx.beginPath();
-    ctx.moveTo(0, h * (0.1 + i * 0.105));
-    ctx.quadraticCurveTo(w * 0.5, h * (0.02 + i * 0.115), w, h * (0.13 + i * 0.1));
-    ctx.stroke();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-/* ------------------------------------------------------------------ Stealth Black */
-
-export function buildStealthMouse(assets) {
-  const mouse = createMouse(assets, {
-    length: 122,
-    base: 2.2,
-    heel: 2.7,
-    nose: 5,
-    noseTop: 8,
-    section: 2.2,
-    lean: 0.16,
-    tilt: 0,
-    channel: 1.4,
-    thumb: profile([
-      [-1, 32],
-      [-0.4, 32.5],
-      [0.15, 28.5],
-      [0.6, 30],
-      [1, 31],
-    ]),
-    outer: profile([
-      [-1, 32],
-      [-0.4, 32.5],
-      [0.15, 28.5],
-      [0.6, 30],
-      [1, 31],
-    ]),
-    height: profile([
-      [-1, 33],
-      [-0.3, 36.5],
-      [0.2, 31.5],
-      [0.65, 23],
-      [1, 15.5],
-    ]),
-    pinch: (l) => 2.4 * Math.exp(-(((l - 0.2) / 0.4) ** 2)),
-  });
-  const { b, shape, patch, print } = mouse;
-  // Flat facets like the skin of a stealth aircraft.
-  const facet = (color, rough, metal) => assets.std(color, rough, metal, { flatShading: true });
-  const shell = facet(0x2a2d33, 0.5, 0.12);
-  const panel = facet(0x191a1e, 0.55, 0.1);
-  const dark = assets.std(0x060708, 0.85, 0);
-  const cyan = assets.glow(0x35d3f5, 2.4);
-  const grip = assets.grip('triangles', 0x1a1b1f, [0.0056, 0.0056], triangleTile, { relief: 3.4 });
-  core(mouse, dark, 0.0032, 0.64);
-  const seam = profile([
-    [-1, 9],
-    [-0.55, 14],
-    [0, 18.5],
-    [0.5, 15],
-    [1, 10.5],
-  ]);
-
-  // Delta-shaped back, two tail panels and long blade-like buttons.
-  const delta = (v) => 0.1 - 0.5 * Math.abs(2 * v - 1);
-  const over = [shape.atY(1, seam), shape.atY(-1, seam)];
-  const coarse = { nu: 6, nv: 6, depth: 0.0026, edge: 0.0009 };
-  patch(shell, { ...coarse, l: [-0.985, (v) => delta(v) - 0.022], a: over, nu: 5, nv: 6 });
-  for (const s of [1, -1]) {
-    const inner = shape.atX(s * 5.2);
-    const outer = shape.atY(s, (l) => seam(l) + 0.35);
-    const start = (v) => delta(s > 0 ? v * 0.42 : 0.58 + v * 0.42) + 0.012;
-    patch(shell, {
-      ...coarse,
-      l: [start, 0.985],
-      a: s > 0 ? [outer, inner] : [inner, outer],
-      nu: 7,
-      nv: 3,
-      lift: 0.0003,
-    });
-    // Hairline of light along the delta.
-    patch(
-      cyan,
-      {
-        l: [(v) => start(v) - 0.03, (v) => start(v) - 0.006],
-        a: s > 0 ? [outer, inner] : [inner, outer],
-        nu: 2,
-        nv: 10,
-        lift: -0.0007,
-        depth: 0.0004,
-        edge: 0.0001,
-      },
-      { shadow: false },
-    );
-  }
-  patch(panel, { ...coarse, l: [0.82, 0.985], a: [shape.atX(4.7), shape.atX(-4.7)], nu: 2, nv: 2 });
-  patch(panel, { ...coarse, l: [0.09, 0.47], a: [shape.atX(4.7), shape.atX(-4.7)], nu: 3, nv: 2 });
-  patch(shell, {
-    l: [0.2, 0.36],
-    a: [shape.atX(3), shape.atX(-3)],
-    nu: 2,
-    nv: 2,
-    lift: 0.0015,
-    depth: 0.0024,
-    edge: 0.0006,
-  });
-  print(
-    assets.artwork(
-      'dpi-line',
-      32,
-      64,
-      (ctx, w, h) => {
-        ctx.fillStyle = '#4fdcff';
-        ctx.fillRect(w * 0.3, h * 0.1, w * 0.4, h * 0.8);
-      },
-      { glow: 2 },
-    ),
-    0.42,
-    0,
-    1.6,
-    3.4,
-    0.0002,
-  );
-  wheel(mouse, {
-    l: 0.64,
-    tyre: assets.std(0x101113, 0.92, 0),
-    rim: panel,
-    ring: cyan,
-    out: 3.5,
-    ribs: 22,
-    width: 6.4,
-  });
-
-  for (const s of [1, -1]) {
-    const span = (from, to) =>
-      s > 0 ? [shape.atY(1, from), shape.atY(1, to)] : [shape.atY(-1, to), shape.atY(-1, from)];
-    const top = (l) =>
-      seam(l) - 0.5 - (s > 0 ? 6.2 * smooth(l, -0.4, -0.32) * (1 - smooth(l, 0.5, 0.58)) : 0);
-    patch(grip, { l: [-0.94, 0.955], a: span(3.4, top), nu: 34, nv: 7, depth: 0.0022 });
-  }
-  for (const [from, to] of [
-    [-0.31, 0.07],
-    [0.09, 0.49],
-  ])
-    patch(shell, {
-      l: [from, to],
-      a: [shape.atY(1, (l) => seam(l) - 5.8), shape.atY(1, (l) => seam(l) - 0.7)],
-      nu: 4,
-      nv: 2,
-      lift: 0.0014,
-      depth: 0.0032,
-      edge: 0.0008,
-    });
-  // Raised arrowhead on the back.
-  patch(facet(0x50565f, 0.4, 0.3), {
-    l: [
-      (v) => -0.66 + 0.09 * (1 - Math.abs(2 * v - 1)),
-      (v) => -0.62 + 0.3 * (1 - Math.abs(2 * v - 1)),
-    ],
-    a: [shape.atX(11), shape.atX(-11)],
-    nu: 2,
-    nv: 2,
-    lift: 0.0021,
-    depth: 0.0034,
-    edge: 0.0006,
-  });
-  underside(mouse, assets.coat(0x1a1b1e, { rough: 0.6, metal: 0.1 }), { label: 'STEALTH 63 g' });
-  receiver(mouse, assets.std(0x15161a, 0.5, 0.2), cyan, [-0.052, 0.036]);
-  return b.build();
+  usbEnd(b, assets, body, -0.046, z - 0.031, Math.PI / 2);
 }
 
 // Wireless receiver lying beside the mouse.
@@ -790,198 +392,908 @@ function receiver({ b, assets }, body, light, [x, z]) {
   });
 }
 
-/* ------------------------------------------------------------------ Type-R */
+/* ------------------------------------------------------------------ split bodies */
 
-export function buildTypeRMouse(assets) {
-  const mouse = createMouse(assets, {
-    length: 126,
-    base: 2.4,
-    heel: 2.3,
-    nose: 5,
-    noseTop: 8,
-    section: 2.35,
-    lean: 0.1,
-    tilt: 0.13,
-    channel: 2.4,
-    thumb: profile([
-      [-1, 35],
-      [-0.4, 35],
-      [0.15, 31],
-      [0.6, 32],
-      [1, 33],
-    ]),
-    outer: profile([
-      [-1, 36],
-      [-0.4, 37],
-      [0.15, 35.5],
-      [0.6, 34],
-      [1, 33],
-    ]),
-    height: profile([
-      [-1, 38],
-      [-0.3, 41],
-      [0.2, 35.5],
-      [0.65, 25.5],
-      [1, 17],
-    ]),
-    pinch: (l) => 4.2 * Math.exp(-(((l - 0.05) / 0.42) ** 2)),
-    shelf: (l) => 11 * Math.exp(-(((l + 0.12) / 0.46) ** 2)),
-  });
-  const { b, shape, patch, print } = mouse;
-  const white = assets.coat(0xe4e7ea, { rough: 0.34, metal: 0.05, grain: 0.06 });
-  const graphite = assets.coat(0x2b2e33, { rough: 0.5, metal: 0.2, grain: 0.15 });
-  const dark = assets.std(0x0b0c0e, 0.8, 0);
-  const green = assets.glow(0x5fe02a, 2.2);
-  const lime = assets.std(0x7fd63f, 0.4, 0.05);
-  const rubber = assets.grip(
-    'ridges',
-    0x2a2d31,
-    [0.0042, 0.0042],
-    (ctx, w, h) => {
-      const wave = ctx.createLinearGradient(0, 0, w, h);
-      ['#000', '#fff', '#000', '#fff', '#000'].forEach((tone, i) => wave.addColorStop(i / 4, tone));
-      ctx.fillStyle = wave;
-      ctx.fillRect(0, 0, w, h);
-    },
-    { relief: 2.6 },
+const HEEL = -0.99999;
+
+/** Stops from one l to another that crowd together toward the heel and the nose. */
+const bow = (from, to, count) =>
+  Array.from({ length: count + 1 }, (_, i) =>
+    Math.sin(Math.asin(from) + ((Math.asin(to) - Math.asin(from)) * i) / count),
   );
-  core(mouse, dark, 0.0013, 0.62);
-  const left = profile([
-    [-1, 13],
-    [-0.5, 24],
-    [0, 25],
-    [0.5, 18],
-    [1, 12],
-  ]);
-  const right = profile([
-    [-1, 11],
-    [-0.5, 16],
-    [0, 17],
-    [0.5, 14],
-    [1, 11],
-  ]);
 
-  // One white hood runs from the heel into both buttons, parted by a graphite spine.
-  patch(white, {
-    l: [-0.988, 0.045],
-    a: [shape.atY(1, left), shape.atY(-1, right)],
-    nu: 34,
-    nv: 34,
+/**
+ * Piece of the surface given by rows [l, a from, a to, open]. Its rim is rounded by `edge` and
+ * then drops by `depth`; where neighbouring rows are open the piece simply ends, so that two
+ * halves of one shell meet without a line.
+ */
+function regionGeometry(shape, { rows, nv = 16, lift = 0, depth = 0.0016, edge = 0.0004 }) {
+  const positions = [];
+  const normals = [];
+  const index = [];
+  const push = (p, n) => {
+    positions.push(...p);
+    normals.push(...n);
+    return positions.length / 3 - 1;
+  };
+  const grid = rows.map(([l, from, to, open]) =>
+    Array.from({ length: nv + 1 }, (_, j) => {
+      const a = from + ((to - from) * j) / nv;
+      const n = shape.normal(l, a);
+      const p = add(shape.point(l, a), n, lift);
+      return { p, n, id: push(p, n), open: Boolean(open) && j === nv };
+    }),
+  );
+  const flipped = rows.reduce((sum, [, from, to]) => sum + to - from, 0) < 0;
+  const triangle = (i, j, k) => index.push(...(flipped ? [i, k, j] : [i, j, k]));
+  for (let i = 0; i + 1 < grid.length; i += 1)
+    for (let j = 0; j < nv; j += 1) {
+      const [p, q, r, s] = [grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]];
+      triangle(p.id, q.id, r.id);
+      triangle(p.id, r.id, s.id);
+    }
+
+  // Walk around the piece once, leaving out points that fall together.
+  const last = grid.length - 1;
+  const loop = [
+    ...grid.map((row) => row[0]),
+    ...grid[last].slice(1),
+    ...grid
+      .slice(0, last)
+      .reverse()
+      .map((row) => row[nv]),
+    ...grid[0].slice(1, nv).reverse(),
+  ].filter((point, i, all) => gap3(point.p, all[(i + all.length - 1) % all.length].p) > 2e-6);
+  const closed = (p, q) => !(p.open && q.open);
+  const rings = loop.map((point, i) => {
+    const before = loop[(i + loop.length - 1) % loop.length];
+    const after = loop[(i + 1) % loop.length];
+    const out = new THREE.Vector3();
+    const n = new THREE.Vector3(...point.n);
+    for (const [p, q] of [
+      [before, point],
+      [point, after],
+    ])
+      if (closed(p, q))
+        out.add(
+          n
+            .clone()
+            .cross(new THREE.Vector3(...add(q.p, p.p, -1)))
+            .normalize(),
+        );
+    const o = out
+      .normalize()
+      .multiplyScalar(flipped ? -1 : 1)
+      .toArray();
+    return [
+      [0, 0, 0],
+      [0.7, 0.3, Math.PI / 4],
+      [1, 1, Math.PI / 2],
+      [1, depth / edge, Math.PI / 2],
+    ].map(([along, down, turn]) =>
+      push(
+        add(add(point.p, o, along * edge), point.n, -down * edge),
+        add(
+          o.map((v) => v * Math.sin(turn)),
+          point.n,
+          Math.cos(turn),
+        ),
+      ),
+    );
   });
+  loop.forEach((point, i) => {
+    const k = (i + 1) % loop.length;
+    if (!closed(point, loop[k])) return;
+    for (let r = 0; r < 3; r += 1) {
+      triangle(rings[i][r], rings[k][r], rings[k][r + 1]);
+      triangle(rings[i][r], rings[k][r + 1], rings[i][r + 1]);
+    }
+  });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+/**
+ * Line that parts a main button from the shell: across the back at l = rear(x), around a corner
+ * and forward along the side at the height side(l). `inset` (mm) moves it toward the button.
+ */
+function seamLine({ shape }, s, { rear, side, nose, corner = 5 }, inset, start) {
+  const half = shape.length / 2;
+  const back = (x) => rear(x) + inset / half;
+  const flank = shape.atY(s, (l) => side(l) + inset);
+  let meet = back(20);
+  let across = 20;
+  for (let i = 0; i < 8; i += 1) {
+    across = Math.abs(shape.point(meet, flank(meet))[0]) / MM;
+    meet = back(across);
+  }
+  const line = [];
+  for (let i = 0; i <= 12; i += 1) {
+    const x = start + ((across - corner * 0.7 - start) * i) / 12;
+    line.push([back(x), shape.atX(s * x)(back(x))]);
+  }
+  const [from, to] = [line.at(-1), meet + corner / half];
+  for (let i = 1; i <= 8; i += 1) {
+    const t = i / 8;
+    const blend = (p, q, r) => (1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r;
+    line.push([blend(from[0], meet, to), blend(from[1], flank(meet), flank(to))]);
+  }
+  bow(to, nose, 20)
+    .slice(1)
+    .forEach((l) => line.push([l, flank(l)]));
+  return line;
+}
+
+/** Opening between the main buttons: `from` to `to` along l, `w` mm to each side of the middle. */
+const slot = (from, to, w, gap, r = 0.035) => {
+  const turn = (t) => [r * (1 - Math.cos(t)), (w - gap) * (0.45 + 0.55 * Math.sin(t))];
+  const steps = [0, 0.3, 0.6, 0.9, 1.2, Math.PI / 2].map(turn);
+  return [
+    [from, gap],
+    ...steps.map(([l, x]) => [from + l, gap + x]),
+    ...(to < 1
+      ? [...[...steps].reverse().map(([l, x]) => [to - l, gap + x]), [to, gap]]
+      : [[1, w]]),
+  ];
+};
+
+/** How far back the surface still reaches `y` mm up: lines at that height meet there. */
+function closing(shape, y) {
+  let [low, high] = [-1, -0.8];
+  for (let i = 0; i < 40; i += 1) {
+    const l = (low + high) / 2;
+    if (shape.point(l, Math.PI / 2)[1] < y * MM) low = l;
+    else high = l;
+  }
+  return high;
+}
+
+/** Band around the back between the base and the height `top` (mm), as far forward as `end`. */
+function band({ b, shape }, material, top, end) {
+  const count = 64;
+  const upper = bow(closing(shape, top), end, count);
+  const [positions, uvs, index] = [[], [], []];
   for (const s of [1, -1]) {
-    const inner = shape.atX(s * 6.4);
-    const outer = shape.atY(s, (l) => (s > 0 ? left : right)(l) + 0.35);
-    patch(white, {
-      l: [0.058, 0.985],
-      a: s > 0 ? [outer, inner] : [inner, outer],
-      nu: 28,
-      nv: 13,
-      lift: 0.0002,
+    const high = shape.atY(s, top, true);
+    const first = positions.length / 3;
+    bow(HEEL, end, count).forEach((l, i) => {
+      const [p, q] = [
+        [l, s > 0 ? 0 : Math.PI],
+        [upper[i], i ? high(upper[i]) : Math.PI / 2],
+      ].map((place) => add(shape.point(...place), shape.normal(...place), -0.0002));
+      // Both halves meet exactly in the middle of the back.
+      if (!i) p[0] = 0;
+      positions.push(...p, ...q);
+      const along = 0.01 + (0.98 * i) / count;
+      uvs.push(0.5, along, 0.5, along);
+      if (i < count) {
+        const k = first + i * 2;
+        index.push(
+          ...(s > 0 ? [k, k + 1, k + 3, k, k + 3, k + 2] : [k, k + 3, k + 1, k, k + 2, k + 3]),
+        );
+      }
     });
   }
-  patch(graphite, { l: [0.8, 0.985], a: [shape.atX(5.8), shape.atX(-5.8)], nu: 8, nv: 6 });
-  patch(graphite, { l: [0.058, 0.44], a: [shape.atX(5.8), shape.atX(-5.8)], nu: 12, nv: 6 });
-  patch(lime, {
-    l: [0.24, 0.35],
-    a: [shape.atX(3), shape.atX(-3)],
-    nu: 5,
-    nv: 5,
-    lift: 0.0014,
-    depth: 0.0022,
-    corner: 0.6,
-  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  b.add(geometry, material, { uv: 'keep', shadow: false });
+}
+
+/**
+ * Shell and the two main buttons, cut from one surface. `slots` lists the openings between the
+ * buttons, from the back to the front.
+ */
+function body(mouse, { shell, keys, foot, gap = 0.3, slots, seam, thumbLift = 0 }) {
+  const { b, shape } = mouse;
+  const middle = [[-1, gap], ...slots.flat(), [1, slots.at(-1).at(-1)[1]]];
+  const inner = (l) => {
+    const i = Math.max(
+      1,
+      middle.findIndex(([at]) => at >= l),
+    );
+    const [[l0, x0], [l1, x1]] = [middle[i - 1], middle[i]];
+    return l1 > l0 ? x0 + ((x1 - x0) * (l - l0)) / (l1 - l0) : x1;
+  };
+  const heel = closing(shape, foot);
+  for (const s of [1, -1]) {
+    const cut = s > 0 ? { ...seam, side: (l) => seam.side(l) + thumbLift } : seam;
+    const base = shape.atY(s, foot, true);
+    const edge = seamLine(mouse, s, cut, -0.4, 0);
+    const rows = [
+      ...bow(heel, edge[0][0], 34).map((l) => [l, base(l), Math.PI / 2, true]),
+      ...edge.map(([l, a], i) => [l, base(l), a, i === 0]),
+    ];
+    b.add(regionGeometry(shape, { rows, nv: 20 }), shell);
+
+    const rim = seamLine(
+      mouse,
+      s,
+      { ...cut, nose: cut.nose + 0.008 },
+      0.85,
+      inner(cut.rear(0)) + 0.5,
+    );
+    const sideAt = (l) => {
+      const i = Math.max(
+        1,
+        rim.findIndex(([at]) => at >= l),
+      );
+      const [[l0, a0], [l1, a1]] = [rim[i - 1], rim[i]];
+      return l1 > l0 ? a0 + ((a1 - a0) * (l - l0)) / (l1 - l0) : a1;
+    };
+    const near = (x) => shape.atX(s * (x + 0.5));
+    const panel = [
+      ...rim.map(([l, a]) => [l, near(inner(l))(l), a]),
+      ...middle
+        .filter(([l]) => l > rim[0][0] && l < rim.at(-1)[0])
+        .map(([l, x]) => [l, near(x)(l), sideAt(l)]),
+    ].sort((p, q) => p[0] - q[0]);
+    b.add(regionGeometry(shape, { rows: panel, nv: 14, lift: 0.0001, edge: 0.0005 }), keys);
+  }
+}
+
+/** Two buttons under the thumb, each in a dark slot: [from, to] along l, `y` is their middle. */
+function thumbKeys({ shape, patch }, material, dark, { keys, y, tall, lift = 0.0011 }) {
+  const limits = (grow) => [
+    shape.atY(1, (l) => y(l) - value(tall, l) / 2 - grow),
+    shape.atY(1, (l) => y(l) + value(tall, l) / 2 + grow),
+  ];
+  const slack = 0.9 / shape.length;
+  const [first, last] = [keys[0], keys.at(-1)];
   patch(
-    green,
+    dark,
     {
-      l: [0.12, 0.165],
-      a: [shape.atX(1.1), shape.atX(-1.1)],
-      nu: 3,
-      nv: 3,
-      lift: 0.0004,
-      depth: 0.0005,
-      edge: 0.0002,
+      l: [first[0] - slack, last[1] + slack],
+      a: limits(0.45),
+      nu: 36,
+      nv: 6,
+      lift: 0.00012,
+      depth: 0,
+      corner: 0.08,
     },
     { shadow: false },
   );
-  wheel(mouse, {
-    l: 0.62,
-    tyre: assets.std(0x1b1d20, 0.9, 0),
-    rim: lime,
-    ring: green,
-    out: 4,
-    width: 8,
-  });
+  for (const l of keys)
+    patch(material, { l, a: limits(0), nu: 16, nv: 7, lift, depth: 0.0014, corner: 0.14 });
+}
 
-  const thumb = (from, to) => [shape.atY(1, from), shape.atY(1, to)];
-  const buttons = (l) => 7.4 * smooth(l, -0.36, -0.28) * (1 - smooth(l, 0.44, 0.52));
-  patch(rubber, {
-    l: [-0.955, 0.965],
-    a: thumb(3, (l) => left(l) - 0.5 - buttons(l)),
-    nu: 44,
-    nv: 14,
-  });
-  patch(graphite, {
-    l: [-0.955, 0.965],
-    a: [shape.atY(-1, (l) => right(l) - 0.5), shape.atY(-1, 3)],
-    nu: 40,
-    nv: 9,
-  });
-  for (const [from, to] of [
-    [-0.27, 0.07],
-    [0.09, 0.43],
-  ])
-    patch(white, {
-      l: [from, to],
-      a: thumb(
-        (l) => left(l) - 7,
-        (l) => left(l) - 0.7,
-      ),
+/** Print on a side: centred at l and y (mm), `w` × `h` mm, upright as seen from that side. */
+function sidePrint({ shape, patch }, material, s, l, y, w, h) {
+  const half = w / shape.length;
+  const [low, high] = [shape.atY(s, y - h / 2), shape.atY(s, y + h / 2)];
+  patch(
+    material,
+    {
+      l: [l - half, l + half],
+      a: s > 0 ? [low, high] : [high, low],
       nu: 14,
       nv: 6,
-      lift: 0.0013,
-      depth: 0.0026,
-      corner: 0.24,
-    });
-  // Green pinstripe between hood and grip.
+      lift: 0.00012,
+      depth: 0,
+      stretch: s > 0 ? 'thumb' : 'outer',
+    },
+    { shadow: false },
+  );
+}
+
+/** Slanted front wall between the button edges and the base; returns the way to parts on it. */
+function front({ b, shape }, material) {
+  const wide = 40;
+  const deep = 6;
+  const [positions, index] = [[], []];
+  const foot = shape.point(0.972, 0)[2];
+  const low = shape.base * MM;
+  for (let i = 0; i <= wide; i += 1) {
+    const a = (i / wide) * Math.PI;
+    const [x, y, z] = add(shape.point(0.972, a), shape.normal(0.95, a), -0.0009);
+    for (let k = 0; k <= deep; k += 1) {
+      const t = k / deep;
+      positions.push(x, y + (low - y) * t, z + (foot - z) * t);
+      if (i < wide && k < deep) {
+        const p = i * (deep + 1) + k;
+        index.push(p, p + deep + 2, p + 1, p, p + deep + 1, p + deep + 2);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  b.add(geometry, material);
+  const [, top, reach] = shape.point(0.972, Math.PI / 2);
+  // Where the wall is `y` mm above the desk, turned to lie flat on it.
+  return (y) => ({
+    y: y * MM,
+    z: foot + ((reach - foot) * (y * MM - low)) / (top - low),
+    rx: Math.atan2(reach - foot, top - low),
+  });
+}
+
+/** USB-C socket at a place on the front wall. */
+function socket({ b, assets }, place) {
+  const outline = (w, h) => [-w / 2, -h / 2, w / 2, h / 2, h / 2];
+  b.within(place, () => {
+    const rim = assets.std(0x2a2c30, 0.4, 0.5);
+    b.plate('z', 0.0003, 0.002, outline(0.0104, 0.0042), [], rim, { curve: 6 });
+    b.plate('z', 0.0004, 0.001, outline(0.0088, 0.0028), [], assets.std(0x030304, 0.9, 0));
+    b.box(0.006, 0.0007, 0.0002, assets.std(0x767b82, 0.4, 0.8), 0, 0, 0.0004, { bevel: 0 });
+  });
+}
+
+/** Lettering on a transparent background, turned by quarter turns. */
+const lettering = (assets, key, text, color, [w, h], { turn = 0, size = 0.9, weight = 800 } = {}) =>
+  assets.artwork(key, w, h, (ctx) => {
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((turn * Math.PI) / 2);
+    const [long, tall] = turn % 2 ? [h, w] : [w, h];
+    ctx.fillStyle = color;
+    ctx.font = `${weight} ${tall * size}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, tall * 0.05, long);
+  });
+
+/* ------------------------------------------------------------------ Logitech G PRO X3 */
+
+export function buildSuperstrikeMouse(assets) {
+  const width = profile([
+    [-1, 31],
+    [-0.45, 31.8],
+    [0.15, 30.4],
+    [0.6, 30.6],
+    [1, 30.8],
+  ]);
+  const mouse = createMouse(assets, {
+    length: 125,
+    base: 2,
+    heel: 2.7,
+    heelTop: 2.25,
+    nose: 3.6,
+    noseTop: 13,
+    section: 2.35,
+    lean: 0.12,
+    tilt: 0,
+    channel: 0.7,
+    under: 5,
+    thumb: width,
+    outer: width,
+    height: profile([
+      [-1, 34],
+      [-0.5, 37],
+      [-0.12, 38],
+      [0.3, 34],
+      [0.7, 24.5],
+      [1, 15.5],
+    ]),
+    pinch: (l) => 2.2 * Math.exp(-(((l - 0.2) / 0.45) ** 2)),
+  });
+  const { b, shape, print } = mouse;
+  const pink = 0xd3125f;
+  const shell = assets.coat(pink, { rough: 0.46, metal: 0.06, grain: 0.07 });
+  const black = assets.coat(0x17181b, { rough: 0.42, metal: 0.1, grain: 0.05 });
+  const dark = assets.std(0x08080a, 0.7, 0.05);
+  const print1 = '#ff2f85';
+  core(mouse, dark, 0.0015, 0.61);
+  body(mouse, {
+    shell,
+    keys: black,
+    foot: 3.2,
+    slots: [slot(0.42, 0.79, 4.9, 0.3, 0.05)],
+    seam: {
+      rear: (x) => 0.09 + 0.02 * (x / 25) ** 2,
+      side: profile([
+        [0, 31],
+        [0.3, 27.6],
+        [0.7, 19.8],
+        [1, 13.5],
+      ]),
+      nose: 0.975,
+    },
+  });
+  wheel(mouse, {
+    l: 0.605,
+    radius: 12,
+    width: 7.4,
+    out: 4,
+    ribs: 44,
+    tyre: assets.std(0x111215, 0.85, 0),
+    rim: assets.std(0x1b1c20, 0.4, 0.3),
+    ring: assets.std(0xe21a6c, 0.32, 0.35),
+  });
+  thumbKeys(mouse, shell, dark, {
+    keys: [
+      [-0.2, 0.105],
+      [0.135, 0.44],
+    ],
+    y: (l) => 24.2 - 4.6 * smooth(l, 0, 0.5),
+    tall: (l) => 5.6 + 1.2 * smooth(l, 0.1, 0.45),
+  });
+
+  // Marks on the buttons, the badge on the back and the names on the sides.
+  for (const s of [1, -1]) {
+    print(
+      lettering(assets, `x3-key-${s}`, 'PRO X3', print1, [48, 256], { turn: -s, size: 1.02 }),
+      0.29,
+      s * 3.2,
+      3.3,
+      17,
+      0.00026,
+    );
+    print(
+      assets.artwork(`x3-plus`, 64, 64, (ctx, w, h) => {
+        ctx.fillStyle = print1;
+        ctx.fillRect(0, h * 0.44, w, h * 0.12);
+        ctx.fillRect(w * 0.44, 0, w * 0.12, h);
+      }),
+      0.2,
+      s * 17.5,
+      4.4,
+      4.4,
+      0.00026,
+    );
+  }
+  print(assets.artwork('logitech-g', 256, 256, drawG), -0.46, 0, 17.5, 17.5);
+  sidePrint(
+    mouse,
+    lettering(assets, 'x3-side', 'X3', '#111114', [192, 112]),
+    1,
+    0.62,
+    10.4,
+    14.5,
+    8.6,
+  );
+  sidePrint(
+    mouse,
+    lettering(assets, 'x3-name', 'SUPERSTRIKE', '#111114', [512, 72], { weight: 700 }),
+    -1,
+    0.48,
+    7.4,
+    30,
+    4.2,
+  );
+  const led = shape.point(-0.03, Math.PI / 2);
+  b.rod('y', 0.0006, 0.0004, assets.glow(0x1fd548, 1), 0, led[1], led[2], {
+    sides: 12,
+    shadow: false,
+  });
+  socket(mouse, front(mouse, assets.std(0x0b0b0d, 0.85, 0))(7.4));
+  underside(mouse, assets.coat(0x141518, { rough: 0.6, metal: 0.1 }), {
+    label: 'PRO X3 SUPERSTRIKE',
+  });
+  receiver(mouse, assets.std(0x15161a, 0.5, 0.2), assets.glow(0xff2f85, 1.4), [-0.054, 0.036]);
+  return b.build();
+}
+
+// The "G": an open ring with a hook reaching in from the right.
+function drawG(ctx, w, h) {
+  ctx.fillStyle = '#0d0d10';
+  const [cx, cy, r, inner] = [w * 0.5, h * 0.5, w * 0.48, w * 0.25];
+  ctx.beginPath();
+  ctx.moveTo(cx + w * 0.06, cy - r);
+  ctx.lineTo(cx, cy - r);
+  ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, true);
+  ctx.lineTo(cx + w * 0.06, cy + r);
+  ctx.lineTo(cx + w * 0.06, cy + inner);
+  ctx.lineTo(cx, cy + inner);
+  ctx.arc(cx, cy, inner, Math.PI / 2, -Math.PI / 2, false);
+  ctx.lineTo(cx + w * 0.06, cy - inner);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(cx + w * 0.02, cy - h * 0.1, w * 0.46, h * 0.22);
+  ctx.fillRect(cx + w * 0.26, cy - h * 0.1, w * 0.22, h * 0.5);
+}
+
+/* ------------------------------------------------------------------ Razer DeathAdder V4 Pro */
+
+export function buildDeathAdderMouse(assets) {
+  const mouse = createMouse(assets, {
+    length: 128,
+    base: 2,
+    heel: 2.6,
+    heelTop: 2.1,
+    nose: 11,
+    noseTop: 18,
+    section: 2.2,
+    lean: 0.05,
+    tilt: 0.17,
+    channel: 2.4,
+    rake: 6.5,
+    under: 9,
+    thumb: profile([
+      [-1, 33],
+      [-0.5, 33.5],
+      [0.1, 29],
+      [0.55, 29.5],
+      [1, 32],
+    ]),
+    outer: profile([
+      [-1, 34],
+      [-0.5, 35.5],
+      [0.1, 33],
+      [0.55, 31.5],
+      [1, 32],
+    ]),
+    height: profile([
+      [-1, 34],
+      [-0.55, 39.5],
+      [-0.15, 41],
+      [0.25, 36],
+      [0.65, 26.5],
+      [1, 17.5],
+    ]),
+    pinch: (l) => 3.4 * Math.exp(-(((l - 0.15) / 0.42) ** 2)),
+    shelf: (l) => 3 * Math.exp(-(((l + 0.1) / 0.5) ** 2)),
+  });
+  const { b, shape, patch, print } = mouse;
+  const shell = assets.coat(0x222428, { rough: 0.46, metal: 0.12, grain: 0.05 });
+  const gloss = assets.std(0x101114, 0.3, 0.2);
+  const dark = assets.std(0x070708, 0.75, 0.05);
+  const green = assets.glow(0x44e02c, 2);
+  core(mouse, dark, 0.0015, 0.67);
+  body(mouse, {
+    shell,
+    keys: shell,
+    foot: 2.9,
+    slots: [slot(0.46, 1, 5.2, 0.3, 0.05)],
+    thumbLift: 3.4,
+    seam: {
+      rear: (x) => 0.005 + 0.012 * (x / 25) ** 2,
+      side: profile([
+        [-0.1, 28.6],
+        [0.25, 25.2],
+        [0.65, 18.6],
+        [1, 13],
+      ]),
+      nose: 0.975,
+      corner: 4,
+    },
+  });
+  wheel(mouse, {
+    l: 0.665,
+    radius: 11.8,
+    width: 7.6,
+    out: 4.2,
+    ribs: 26,
+    tyre: assets.std(0x15161a, 0.88, 0),
+    rim: gloss,
+  });
+  // Bridge in front of the wheel with the status light.
+  patch(gloss, {
+    l: [0.87, 0.965],
+    a: [shape.atX(3.9), shape.atX(-3.9)],
+    nu: 6,
+    nv: 6,
+    lift: -0.0009,
+  });
   patch(
     green,
     {
-      l: [-0.93, -0.38],
-      a: thumb(
-        (l) => left(l) - 0.42,
-        (l) => left(l) - 0.02,
-      ),
-      nu: 20,
-      nv: 1,
-      lift: -0.0002,
-      depth: 0.0003,
+      l: [0.905, 0.925],
+      a: [shape.atX(0.9), shape.atX(-0.9)],
+      nu: 2,
+      nv: 3,
+      lift: -0.0006,
+      depth: 0.0004,
       edge: 0.0001,
     },
     { shadow: false },
   );
-  print(
-    assets.artwork(
-      'type-r',
-      256,
-      256,
-      (ctx, w, h) => {
-        ctx.fillStyle = '#58c927';
-        ctx.font = `italic 900 ${h * 0.86}px "Segoe UI", Arial, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('R', w * 0.47, h * 0.55);
-        // Speed lines through the letter.
-        ctx.globalCompositeOperation = 'destination-out';
-        for (const y of [0.44, 0.56, 0.68]) ctx.fillRect(0, h * y, w * (0.36 + y * 0.2), h * 0.035);
-      },
-      { glow: 0.5 },
-    ),
-    -0.5,
-    0,
-    21,
-    21,
-  );
-  underside(mouse, graphite, { label: 'TYPE-R 2.4G / BT' });
-  receiver(mouse, white, green, [-0.057, 0.034]);
+  thumbKeys(mouse, gloss, dark, {
+    keys: [
+      [-0.17, 0.155],
+      [0.185, 0.5],
+    ],
+    y: (l) => 26.2 - 5.2 * smooth(l, 0, 0.6),
+    tall: 4.9,
+    lift: 0.0013,
+  });
+  const badge = assets.artwork('razer', 256, 256, drawSnakes, { rough: 0.2 });
+  print(badge, -0.5, 0, 23, 23);
+  socket(mouse, front(mouse, shell)(7.6));
+  underside(mouse, shell, { label: 'DEATHADDER V4 PRO', feet: 0xdfe3e6 });
+
+  // The receiver is a small dome with three status lights.
+  b.within({ x: -0.0625, z: 0.026, ry: 0.35 }, () => {
+    const dome = Array.from({ length: 13 }, (_, i) => {
+      const t = (i / 12) * (Math.PI / 2);
+      return [0.0205 * Math.cos(t), 0.0026 + 0.0145 * Math.sin(t)];
+    });
+    b.lathe('y', [[0.0196, 0.0012], [0.0204, 0.0018], ...dome], shell, 0, 0, 0, { sides: 56 });
+    b.rod('y', 0.017, 0.0012, dark, 0, 0.0006, 0, { sides: 40 });
+    for (const i of [-1, 0, 1])
+      b.within({ ry: i * 0.17 }, () =>
+        b.box(0.0016, 0.0005, 0.0006, green, 0, 0.0056, 0.02005, { bevel: 0, shadow: false }),
+      );
+    b.card('y', 0.01712, [-0.0052, -0.0052, 0.0052, 0.0052], badge, { shadow: false });
+  });
   return b.build();
+}
+
+// Three snakes wound around each other.
+function drawSnakes(ctx, w, h) {
+  ctx.strokeStyle = '#4a4d52';
+  ctx.fillStyle = '#4a4d52';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 3; i += 1) {
+    ctx.save();
+    ctx.translate(w / 2, h * 0.53);
+    ctx.rotate((i * Math.PI * 2) / 3);
+    ctx.scale(w / 100, h / 100);
+    // The body gets thinner toward the tail.
+    const curve = [
+      [3, 5],
+      [-7, 7],
+      [-12, -4],
+      [-4, -13],
+      [8, -18],
+      [4, -30],
+      [-8, -34],
+    ];
+    const at = (t) => {
+      const k = Math.min(curve.length - 2, Math.floor(t * (curve.length - 1)));
+      const f = t * (curve.length - 1) - k;
+      const [p, q, r, s] = [-1, 0, 1, 2].map(
+        (d) => curve[Math.max(0, Math.min(curve.length - 1, k + d))],
+      );
+      return [0, 1].map(
+        (c) =>
+          0.5 *
+          (2 * q[c] +
+            (r[c] - p[c]) * f +
+            (2 * p[c] - 5 * q[c] + 4 * r[c] - s[c]) * f * f +
+            (3 * q[c] - p[c] - 3 * r[c] + s[c]) * f ** 3),
+      );
+    };
+    for (let n = 0; n < 48; n += 1) {
+      ctx.lineWidth = 1.6 + 5.4 * Math.sin((Math.PI * (n + 6)) / 60);
+      ctx.beginPath();
+      ctx.moveTo(...at(n / 48));
+      ctx.lineTo(...at((n + 1) / 48));
+      ctx.stroke();
+    }
+    // Head with an open mouth.
+    ctx.beginPath();
+    ctx.moveTo(-5, -37);
+    ctx.lineTo(-13, -40);
+    ctx.lineTo(-19, -37);
+    ctx.lineTo(-12, -36);
+    ctx.lineTo(-17, -32);
+    ctx.lineTo(-7, -31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ------------------------------------------------------------------ SteelSeries Rival 3 */
+
+const GLOW = ['#ffd21f', '#ff8a1c', '#ff3d6e', '#b43cff', '#7a4bff'];
+
+export function buildRivalMouse(assets) {
+  const width = profile([
+    [-1, 32],
+    [-0.5, 33.5],
+    [0.05, 30],
+    [0.5, 29.6],
+    [1, 29],
+  ]);
+  const mouse = createMouse(assets, {
+    length: 120.6,
+    base: 2,
+    heel: 2.6,
+    heelTop: 2.2,
+    nose: 11,
+    noseTop: 11,
+    section: 2.5,
+    lean: 0.13,
+    tilt: 0,
+    channel: 0.5,
+    spine: 0.9,
+    rake: 11,
+    under: 3,
+    thumb: width,
+    outer: width,
+    height: profile([
+      [-1, 32],
+      [-0.5, 35.4],
+      [-0.12, 36],
+      [0.3, 32],
+      [0.7, 24],
+      [1, 17],
+    ]),
+    pinch: (l) => 2.8 * Math.exp(-(((l - 0.1) / 0.42) ** 2)),
+  });
+  const { b, shape, patch, print } = mouse;
+  const white = assets.coat(0xe2e4e8, { rough: 0.38, metal: 0.03, grain: 0.05 });
+  const grey = assets.std(0x85888e, 0.45, 0.2);
+  const dark = assets.std(0x2b2d33, 0.7, 0.05);
+  const violet = assets.glow(0x9a2cff, 1.5);
+  core(mouse, dark, 0.0015, 0.71);
+  body(mouse, {
+    shell: white,
+    keys: white,
+    foot: 4.3,
+    slots: [slot(0.195, 0.375, 2.6, 0.35, 0.02), slot(0.565, 0.86, 4.9, 0.35, 0.03)],
+    seam: {
+      rear: (x) => 0.185 + 0.02 * smooth(x, 5, 10) + 0.02 * (x / 25) ** 2,
+      side: profile([
+        [0, 28.5],
+        [0.3, 25.6],
+        [0.7, 19.6],
+        [1, 14.5],
+      ]),
+      nose: 0.97,
+    },
+  });
+  // Light from inside: along the split, around the wheel and out of the foot.
+  const inside = { nu: 14, nv: 4, depth: 0 };
+  patch(
+    violet,
+    { ...inside, l: [0.38, 0.965], a: [shape.atX(0.9), shape.atX(-0.9)], lift: -0.0012 },
+    { shadow: false },
+  );
+  patch(
+    violet,
+    { ...inside, l: [0.55, 0.87], a: [shape.atX(5.4), shape.atX(-5.4)], lift: -0.0018 },
+    { shadow: false },
+  );
+  wheel(mouse, {
+    l: 0.71,
+    radius: 11.4,
+    width: 7,
+    out: 3.8,
+    ribs: 40,
+    tyre: assets.std(0x6d7076, 0.8, 0),
+    rim: grey,
+    ring: violet,
+  });
+  patch(grey, {
+    l: [0.205, 0.36],
+    a: [shape.atX(1.8), shape.atX(-1.8)],
+    nu: 8,
+    nv: 5,
+    lift: 0.0007,
+    depth: 0.002,
+    corner: 0.12,
+  });
+  thumbKeys(mouse, grey, dark, {
+    keys: [
+      [-0.19, 0.115],
+      [0.14, 0.46],
+    ],
+    y: (l) => 22.6 - 4.2 * smooth(l, 0, 0.6),
+    tall: (l) => 4.8 - 1.2 * smooth(l, 0.15, 0.5),
+    lift: 0.0009,
+  });
+  print(assets.artwork('steelseries', 256, 256, drawSteel), -0.62, 1.2, 15, 15);
+
+  const strip = assets.glowing(
+    'rival-strip',
+    8,
+    256,
+    (ctx, w, h) => {
+      const colors = ctx.createLinearGradient(0, h, 0, 0);
+      GLOW.forEach((color, i) => colors.addColorStop(i / (GLOW.length - 1), color));
+      ctx.fillStyle = colors;
+      ctx.fillRect(0, 0, w, h);
+    },
+    1.25,
+  );
+  band(mouse, strip, 4, 0.4);
+  for (const s of [1, -1]) {
+    const [low, high] = [s > 0 ? 0 : Math.PI, shape.atY(s, 3.9)];
+    patch(white, {
+      l: [0.41, 0.955],
+      a: s > 0 ? [low, high] : [high, low],
+      nu: 16,
+      nv: 3,
+      lift: -0.0003,
+    });
+  }
+  halo(mouse, 0.016, 0.42);
+
+  const { z: noseZ } = front(mouse, white)(8.8);
+  underside(mouse, white, { label: 'RIVAL 3 GEN 2' });
+  cable(mouse, noseZ, white, assets.sleeve(0xc9ccd1, 60));
+  return b.build();
+}
+
+/** Coloured light that the strip throws on the desk around the back of the mouse. */
+function halo({ b, shape, assets }, reach, front) {
+  const steps = 72;
+  const at = (t) => {
+    // Once around the heel, from the front of one side to the front of the other.
+    const l = -0.9999 + (front + 0.9999) * Math.abs(2 * t - 1) ** 1.6;
+    return shape.point(l, t < 0.5 ? 0 : Math.PI);
+  };
+  const [positions, uvs, index] = [[], [], []];
+  for (let i = 0; i <= steps; i += 1) {
+    const [p, q] = [at(Math.max(0, (i - 1) / steps)), at(Math.min(1, (i + 1) / steps))];
+    const [x, , z] = at(i / steps);
+    const long = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1;
+    const out = [(p[2] - q[2]) / long, (q[0] - p[0]) / long];
+    const along = 0.01 + (0.98 * i) / steps;
+    [-0.004, reach * 0.35, reach].forEach((k, j) => {
+      positions.push(x + out[0] * k, 0.0005, z + out[1] * k);
+      uvs.push(along, [0.98, 0.62, 0.02][j]);
+    });
+    if (i < steps)
+      for (const j of [0, 1]) {
+        const k = i * 3 + j;
+        index.push(k, k + 1, k + 4, k, k + 4, k + 3);
+      }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  const light = assets.artwork(
+    'rival-halo',
+    256,
+    64,
+    (ctx, w, h) => {
+      const colors = ctx.createLinearGradient(0, 0, w, 0);
+      [...GLOW].reverse().forEach((color, i, all) => {
+        colors.addColorStop((i / (all.length - 1)) * 0.5, color);
+        colors.addColorStop(1 - (i / (all.length - 1)) * 0.5, color);
+      });
+      ctx.fillStyle = colors;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'destination-in';
+      const fade = ctx.createLinearGradient(0, 0, 0, h);
+      for (let i = 0; i <= 8; i += 1)
+        fade.addColorStop(i / 8, `rgba(0,0,0,${(0.62 * (i / 8) ** 2.2).toFixed(3)})`);
+      // The canvas is drawn from the top, the far end of the light is at v = 0.
+      ctx.save();
+      ctx.translate(0, h);
+      ctx.scale(1, -1);
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      const ends = ctx.createLinearGradient(0, 0, w, 0);
+      [0, 1, 1, 0].forEach((k, i) => ends.addColorStop([0, 0.16, 0.84, 1][i], `rgba(0,0,0,${k})`));
+      ctx.fillStyle = ends;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    },
+    { glow: 0.9 },
+  );
+  b.add(geometry, light, { uv: 'keep', shadow: false });
+}
+
+// Ring with a pupil and three studs.
+function drawSteel(ctx, w, h) {
+  ctx.fillStyle = '#83868d';
+  ctx.strokeStyle = '#83868d';
+  ctx.lineCap = 'round';
+  const [x, y] = [w * 0.58, h * 0.6];
+  ctx.lineWidth = w * 0.13;
+  ctx.beginPath();
+  ctx.arc(x, y, w * 0.27, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = w * 0.075;
+  ctx.beginPath();
+  ctx.arc(x, y, w * 0.1, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = w * 0.13;
+  for (const [dx, dy] of [
+    [0, -0.47],
+    [-0.47, 0],
+  ]) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * w * 0.6, y + dy * h * 0.6);
+    ctx.lineTo(x + dx * w, y + dy * h);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(x - w * 0.36, y - h * 0.34, w * 0.075, 0, Math.PI * 2);
+  ctx.fill();
 }

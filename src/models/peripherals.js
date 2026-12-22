@@ -1,14 +1,14 @@
 import { buildGamingKeyboard, buildPastelKeyboard, buildSakuraKeyboard } from './keyboards.js';
-import { buildBloodyMouse, buildStealthMouse, buildTypeRMouse } from './mice.js';
+import { buildDeathAdderMouse, buildRivalMouse, buildSuperstrikeMouse } from './mice.js';
 import { buildCurvedMonitor, buildFlatMonitor, buildUltrawideMonitor } from './monitors.js';
 
 const MODELS = {
   'keyboard-gaming': buildGamingKeyboard,
   'keyboard-aesthetic': buildPastelKeyboard,
   'keyboard-mechanical': buildSakuraKeyboard,
-  'mouse-bloody': buildBloodyMouse,
-  'mouse-lowpoly': buildStealthMouse,
-  'mouse-type-r': buildTypeRMouse,
+  'mouse-superstrike': buildSuperstrikeMouse,
+  'mouse-deathadder': buildDeathAdderMouse,
+  'mouse-rival-3': buildRivalMouse,
   'monitor-flat': buildFlatMonitor,
   'monitor-ultrawide': buildUltrawideMonitor,
   'monitor-curved': buildCurvedMonitor,

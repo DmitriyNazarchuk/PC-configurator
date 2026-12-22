@@ -81,6 +81,14 @@ const messages = {
 
 
 
+    specPolling: 'Polling rate',
+
+
+
+    specBattery: 'Battery life',
+
+
+
     specWeight: 'Weight',
 
 
@@ -453,6 +461,14 @@ const messages = {
 
 
     specDpi: 'Največji DPI',
+
+
+
+    specPolling: 'Frekvenca poročanja',
+
+
+
+    specBattery: 'Čas delovanja baterije',
 
 
 

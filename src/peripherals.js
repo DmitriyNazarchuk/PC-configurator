@@ -48,31 +48,39 @@ export const PERIPHERALS = [
     },
   ),
   item(
-    'mouse-bloody',
+    'mouse-superstrike',
     'mouse',
-    'A4Tech Bloody V7',
-    29,
-    '#ff6a5e',
-    { ...mouse, yaw: 2.5 },
+    'Logitech G PRO X3 SUPERSTRIKE',
+    179,
+    '#ff5c9d',
+    { yaw: 2.55, pitch: 0.72, exposure: 0.92 },
     {
-      en: 'Wired gaming mouse · side buttons',
-      sl: 'Žična igralna miška · stranski gumbi',
+      en: 'Flagship · 48,000 DPI · LIGHTSPEED wireless',
+      sl: 'Paradna miška · 48.000 DPI · brezžična LIGHTSPEED',
     },
   ),
-  item('mouse-lowpoly', 'mouse', 'Stealth Black', 39, '#54d9f4', mouse, {
-    en: '2.4 GHz wireless · textured grip',
-    sl: 'Brezžična 2,4 GHz · hrapav oprijem',
-  }),
   item(
-    'mouse-type-r',
+    'mouse-deathadder',
     'mouse',
-    'Type-R',
-    35,
-    '#8ee35a',
-    { ...mouse, yaw: 2.5, exposure: 0.85 },
+    'Razer DeathAdder V4 Pro',
+    159,
+    '#6fe05a',
+    { yaw: 0.72, pitch: 0.6, exposure: 1.15 },
     {
-      en: 'Wireless and Bluetooth · ergonomic shape',
-      sl: 'Radijska povezava in Bluetooth · ergonomska',
+      en: 'Ergonomic gaming mouse · 56 g · 8,000 Hz',
+      sl: 'Ergonomska igralna miška · 56 g · 8.000 Hz',
+    },
+  ),
+  item(
+    'mouse-rival-3',
+    'mouse',
+    'SteelSeries Rival 3 Gen 2',
+    35,
+    '#ffa35c',
+    { yaw: 2.5, pitch: 0.62, exposure: 0.8 },
+    {
+      en: 'Affordable wired mouse · 3-zone RGB',
+      sl: 'Ugodna žična miška · RGB v 3 conah',
     },
   ),
   item('monitor-flat', 'monitor', 'Flat Display', 149, '#5aa9ff', monitor, {
@@ -91,9 +99,7 @@ export const PERIPHERALS = [
 
 // Demo specifications for the detail pages. Each row is [label key, English, Slovenian].
 const WIRED = ['specConnection', 'Wired, USB', 'Žična, USB'];
-const RADIO = ['specConnection', 'Wireless, 2.4 GHz receiver', 'Brezžična, sprejemnik 2,4 GHz'];
 const MECHANICAL = ['specSwitches', 'Mechanical', 'Mehanska'];
-const OPTICAL = ['specSensor', 'Optical', 'Optični'];
 const same = (key, value) => [key, value, value];
 
 const DETAILS = {
@@ -117,13 +123,31 @@ const DETAILS = {
     WIRED,
     ['specKeycaps', 'Themed, pink', 'Tematske, rožnate'],
   ],
-  'mouse-bloody': [WIRED, OPTICAL, ['specButtons', 'Side buttons', 'Stranski gumbi']],
-  'mouse-lowpoly': [RADIO, OPTICAL, same('specDpi', '26,000'), same('specWeight', '63 g')],
-  'mouse-type-r': [
-    ['specConnection', 'Wireless 2.4 GHz and Bluetooth', 'Brezžična 2,4 GHz in Bluetooth'],
-    OPTICAL,
-    same('specDpi', '12,000'),
-    same('specWeight', '89 g'),
+  'mouse-superstrike': [
+    ['specConnection', 'Wireless LIGHTSPEED, USB-C', 'Brezžična LIGHTSPEED, USB-C'],
+    ['specSwitches', 'Inductive with haptic click', 'Induktivna s haptičnim klikom'],
+    same('specSensor', 'HERO 2'),
+    ['specDpi', '48,000', '48.000'],
+    ['specPolling', '8,000 Hz', '8.000 Hz'],
+    ['specBattery', 'Up to 135 h', 'Do 135 h'],
+    same('specWeight', '59 g'),
+  ],
+  'mouse-deathadder': [
+    ['specConnection', 'Wireless 2.4 GHz, USB-C', 'Brezžična 2,4 GHz, USB-C'],
+    same('specSensor', 'Focus Pro 45K'),
+    ['specDpi', '45,000', '45.000'],
+    ['specPolling', '8,000 Hz', '8.000 Hz'],
+    ['specBattery', 'Up to 150 h at 1,000 Hz', 'Do 150 h pri 1.000 Hz'],
+    same('specWeight', '56 g'),
+  ],
+  'mouse-rival-3': [
+    WIRED,
+    same('specSensor', 'TrueMove Core'),
+    ['specDpi', '8,500', '8.500'],
+    ['specPolling', '1,000 Hz', '1.000 Hz'],
+    same('specButtons', '6'),
+    ['specBacklight', '3-zone RGB', 'RGB v 3 conah'],
+    same('specWeight', '77 g'),
   ],
   'monitor-flat': [
     same('specSize', '24″'),

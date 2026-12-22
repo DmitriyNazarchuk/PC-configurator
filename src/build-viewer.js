@@ -74,6 +74,13 @@ function createContactShadow(renderer, model, size, margin) {
   below.updateProjectionMatrix();
   const stage = new THREE.Scene();
   stage.overrideMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  // Prints and light thrown on the desk cast no shadow.
+  const light = [];
+  model.traverse((mesh) => {
+    const flat = mesh.isMesh && mesh.userData.noShadow && !mesh.material.depthWrite;
+    if (flat && mesh.visible) light.push(mesh);
+  });
+  light.forEach((mesh) => Object.assign(mesh, { visible: false }));
   const { parent } = model;
   stage.add(model);
   renderer.setRenderTarget(target);
@@ -82,6 +89,7 @@ function createContactShadow(renderer, model, size, margin) {
   renderer.readRenderTargetPixels(target, 0, 0, side, side, pixels);
   renderer.setRenderTarget(null);
   parent.add(model);
+  light.forEach((mesh) => Object.assign(mesh, { visible: true }));
   stage.overrideMaterial.dispose();
   target.dispose();
 

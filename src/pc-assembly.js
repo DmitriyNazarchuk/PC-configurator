@@ -287,6 +287,8 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
   function startEnter(entry, slot, delay, style) {
     const { group } = entry;
     const offset = entryOffset(slot, style);
+    if (slot !== 'case' && slot !== 'cables')
+      entry.highlight = addHighlight(group, style, clockTime + delay + DURATION * 0.55);
     group.userData.anim = {
       type: 'enter',
       start: clockTime + delay,
@@ -297,34 +299,47 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
     };
     group.position.copy(offset);
     group.visible = delay <= 0;
-    if (slot !== 'case' && slot !== 'cables') {
-      const box = new THREE.Box3().setFromObject(group);
-      box.translate(offset.clone().negate());
-      const helper = new THREE.Box3Helper(box, style?.accent ?? 0x54d9f4);
-      helper.material.dispose();
-      helper.material = new THREE.LineBasicMaterial({
-        color: style?.accent ?? 0x54d9f4,
-        transparent: true,
-        opacity: 0,
-        depthTest: false,
-      });
-      helper.renderOrder = 10;
-      helper.userData.highlight = { start: clockTime + delay + DURATION * 0.55 };
-      root.add(helper);
-      entry.highlight = helper;
-    }
+  }
+
+  /**
+   * Frame that flashes around a part as it lands. It belongs to the part, so it moves, grows and
+   * sways with it; the part is measured in its own space, before it starts to fly.
+   */
+  function addHighlight(group, style, start) {
+    group.position.set(0, 0, 0);
+    group.rotation.set(0, 0, 0);
+    group.scale.setScalar(1);
+    // Matrices inside a part are fixed, so they only follow the group when they are told to.
+    group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(group).expandByScalar(0.0015);
+    const color = style?.accent ?? 0x54d9f4;
+    const helper = new THREE.Box3Helper(box, color);
+    helper.material.dispose();
+    helper.material = new THREE.LineBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+    });
+    helper.renderOrder = 10;
+    helper.userData.start = start;
+    group.add(helper);
+    return helper;
+  }
+
+  function dropHighlight(entry) {
+    if (!entry.highlight) return;
+    entry.highlight.removeFromParent();
+    entry.highlight.geometry.dispose();
+    entry.highlight.material.dispose();
+    entry.highlight = null;
   }
 
   function removePart(entry, animate) {
     if (entry.previous) removePart(entry.previous, false);
     entry.previous = null;
     shadowsStale = true;
-    if (entry.highlight) {
-      root.remove(entry.highlight);
-      entry.highlight.geometry.dispose();
-      entry.highlight.material.dispose();
-      entry.highlight = null;
-    }
+    dropHighlight(entry);
     if (!animate || entry.waiting) {
       root.remove(entry.group);
       disposePart(entry.group);
@@ -380,20 +395,14 @@ export function mountAssemblyPreview(canvas, { onError = () => {} } = {}) {
       applySway(entry);
       if (entry.slot === 'cables' && !entry.group.userData.anim && !entry.waiting)
         entry.group.visible = amount < 0.04;
-      if (entry.highlight) entry.highlight.position.copy(explodeShift(entry.slot));
     }
     for (const entry of slots.values()) {
       const helper = entry.highlight;
       if (!helper) continue;
-      const t = (clockTime - helper.userData.highlight.start) / 1.1;
+      const t = (clockTime - helper.userData.start) / 1.1;
       if (t < 0) continue;
       helper.material.opacity = t < 0.15 ? t / 0.15 : Math.max(0, 1 - (t - 0.15) / 0.85);
-      if (t >= 1) {
-        root.remove(helper);
-        helper.geometry.dispose();
-        helper.material.dispose();
-        entry.highlight = null;
-      }
+      if (t >= 1) dropHighlight(entry);
     }
     for (const group of leaving) {
       const anim = group.userData.anim;
