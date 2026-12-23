@@ -238,13 +238,6 @@ body::before {
   font-size: 13px;
   font-weight: 600;
 }
-.site-footer {
-  margin-top: clamp(48px, 7vw, 88px);
-  padding: 22px 0 28px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-}
 .message-page {
   display: grid;
   justify-items: start;

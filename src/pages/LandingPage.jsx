@@ -76,7 +76,7 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-builds">
-        <div>
+        <div className="landing-intro">
           <h2>{t('buildsTitle')}</h2>
           <p className="landing-builds-text">{t('buildsDescription')}</p>
           <a className="landing-link" href="/builds">
@@ -85,6 +85,12 @@ export default function LandingPage() {
           <a className="landing-link is-small" href="/builder">
             {t('startFromScratch')} <Arrow />
           </a>
+          <p className="landing-first">
+            {t('landingBottomLine')}
+            <a href="/guides/first-build">
+              {t('landingGuideLink')} <Arrow />
+            </a>
+          </p>
         </div>
         <div className="landing-panel">
           <div className="landing-panel-head">
@@ -100,13 +106,6 @@ export default function LandingPage() {
           </div>
           <p>{t('landingBuildsNote')}</p>
         </div>
-      </section>
-
-      <section className="landing-bottom">
-        <span>{t('landingBottomLine')}</span>
-        <a href="/guides/first-build">
-          {t('landingGuideLink')} <Arrow />
-        </a>
       </section>
     </Page>
   );

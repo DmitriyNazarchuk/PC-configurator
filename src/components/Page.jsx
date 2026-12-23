@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useBackgroundScene } from '../hooks/useBackgroundScene.js';
+import SiteFooter from './SiteFooter.jsx';
 import SiteHeader from './SiteHeader.jsx';
 
 /** Header, main landmark, footer and tab title. `page` is the result of usePage(). */
@@ -30,7 +31,7 @@ export default function Page({
         showCurrency={showCurrency}
       />
       <main>{children}</main>
-      {footer && <footer className="site-footer">{t('footerNote')}</footer>}
+      {footer && <SiteFooter t={t} />}
     </div>
   );
 }

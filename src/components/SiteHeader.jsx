@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CURRENCIES } from '../constants.js';
 import { useSavedBuilds } from '../hooks/useSavedBuilds.js';
+import Brand from './Brand.jsx';
 import '../styles/site-header.css';
 
 const LINKS = [
@@ -118,15 +119,7 @@ export default function SiteHeader({
 
   return (
     <header ref={headerRef} className={`site-header ${open ? 'is-open' : ''}`}>
-      <a className="brand" href="/" aria-label={t('homeLabel')}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
-          <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" />
-        </svg>
-        <span>
-          build<span>lab</span>
-        </span>
-      </a>
+      <Brand t={t} />
       <nav className="site-nav" aria-label={t('mainNavigation')}>
         <NavLinks t={t} active={active} />
       </nav>

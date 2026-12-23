@@ -114,6 +114,11 @@
   gap: 50px;
   padding: 48px 0 54px;
 }
+.landing-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
 .landing-builds h2 {
   font-size: clamp(30px, 3.2vw, 44px);
   letter-spacing: -0.05em;
@@ -141,6 +146,24 @@
 }
 .landing-link span {
   font-size: 17px;
+}
+/* Stands level with the end of the panel next to it. */
+.landing-first {
+  display: grid;
+  gap: 6px;
+  margin: auto 0 0;
+  padding-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.landing-first a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.landing-first a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .landing-panel {
   padding: 19px;
@@ -242,21 +265,6 @@
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-.landing-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-  color: color-mix(in srgb, var(--text) 62%, var(--muted));
-  font-size: 13px;
-}
-.landing-bottom a {
-  flex: none;
-  color: var(--accent);
-  font-weight: 600;
 }
 .landing .site-footer {
   margin-top: 0;
