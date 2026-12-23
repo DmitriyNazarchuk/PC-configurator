@@ -1,13 +1,14 @@
 import { resolveProducts, summarizeBuild } from '../lib/catalog.js';
 import { COMPONENT_CATEGORIES, SETUP_FEE_GBP } from './constants.js';
 import { getCyberpunkEstimate } from './fpsEstimates.js';
+import { builderLink } from './shareLink.js';
 
 // Ready-made builds. Parts come from the catalog, so price, power and compatibility
 // are always computed from the same data the builder uses.
 const BUILDS = [
   {
     id: 'starter-1080p',
-    accent: '#d0ef78',
+    accent: '#ff9e72',
     view: { yaw: 0.62 },
     parts: [
       'case-cabinet-mid-tower',
@@ -197,10 +198,6 @@ const BUILDS = [
   },
 ];
 
-function toBase64Url(text) {
-  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
 function withDetails(build, language) {
   const products = resolveProducts(build.parts);
   const summary = summarizeBuild(products);
@@ -220,8 +217,7 @@ function withDetails(build, language) {
     href: `/build/${build.id}`,
     // Pre-rendered still of the model, shown in photo mode and while the 3D model loads.
     poster: `/pc-builds/posters/${build.id}.webp`,
-    // Same share format as the builder's "Share build", so it opens there with every part chosen.
-    builderHref: `/builder#build=BL-${toBase64Url(JSON.stringify(build.parts))}`,
+    builderHref: builderLink(build.parts),
   };
 }
 

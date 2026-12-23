@@ -7,8 +7,6 @@ export default function handler(request, response) {
   sendJson(response, 200, {
     ok: true,
     service: 'buildlab-api',
-    version: '4.0.0',
-    catalog: 'local-json',
     updatedAt: catalog.updatedAt,
   });
 }

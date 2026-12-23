@@ -13,8 +13,7 @@
       "price": 79,
       "wattage": 6,
       "capacity": 1000,
-      "formFactor": "M.2 2280",
-      "icon": "▱"
+      "formFactor": "M.2 2280"
     },
     {
       "id": "ssd-wd-sn850x-2tb",
@@ -25,9 +24,7 @@
       "price": 139,
       "wattage": 8,
       "capacity": 2000,
-      "formFactor": "M.2 2280",
-      "badge": "POPULAR",
-      "icon": "▱"
+      "formFactor": "M.2 2280"
     },
     {
       "id": "ssd-crucial-t500-2tb",
@@ -38,8 +35,7 @@
       "price": 149,
       "wattage": 8,
       "capacity": 2000,
-      "formFactor": "M.2 2280",
-      "icon": "▱"
+      "formFactor": "M.2 2280"
     },
     {
       "id": "ssd-samsung-990-pro-4tb",
@@ -50,8 +46,7 @@
       "price": 299,
       "wattage": 9,
       "capacity": 4000,
-      "formFactor": "M.2 2280",
-      "icon": "▱"
+      "formFactor": "M.2 2280"
     },
     {
       "id": "ssd-kingston-nv3-1tb",
@@ -62,9 +57,7 @@
       "price": 59,
       "wattage": 5,
       "capacity": 1000,
-      "formFactor": "M.2 2280",
-      "badge": "BUDGET",
-      "icon": "▱"
+      "formFactor": "M.2 2280"
     }
   ]
 }

@@ -1,42 +1,34 @@
 [
   {
     "id": "case",
-    "name": "PC case",
-    "icon": "▤"
+    "name": "PC case"
   },
   {
     "id": "cpu",
-    "name": "Processor",
-    "icon": "▦"
+    "name": "Processor"
   },
   {
     "id": "motherboard",
-    "name": "Motherboard",
-    "icon": "▤"
+    "name": "Motherboard"
   },
   {
     "id": "gpu",
-    "name": "Graphics card",
-    "icon": "▰"
+    "name": "Graphics card"
   },
   {
     "id": "ram",
-    "name": "Memory",
-    "icon": "▥"
+    "name": "Memory"
   },
   {
     "id": "storage",
-    "name": "Storage",
-    "icon": "▱"
+    "name": "Storage"
   },
   {
     "id": "psu",
-    "name": "Power supply",
-    "icon": "▣"
+    "name": "Power supply"
   },
   {
     "id": "cooler",
-    "name": "CPU cooler",
-    "icon": "❄"
+    "name": "CPU cooler"
   }
 ]

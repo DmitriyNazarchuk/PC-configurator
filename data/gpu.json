@@ -20,9 +20,7 @@
           "resolution": "1440p",
           "preset": "Ultra"
         }
-      },
-      "badge": "COMPACT",
-      "icon": "▰"
+      }
     },
     {
       "id": "gpu-rtx-4070-super",
@@ -40,9 +38,7 @@
           "resolution": "1440p",
           "preset": "Ultra"
         }
-      },
-      "badge": "POPULAR",
-      "icon": "▰"
+      }
     },
     {
       "id": "gpu-rtx-5070",
@@ -60,8 +56,7 @@
           "resolution": "1440p",
           "preset": "Ultra"
         }
-      },
-      "icon": "▰"
+      }
     },
     {
       "id": "gpu-rtx-5080",
@@ -79,9 +74,7 @@
           "resolution": "1440p",
           "preset": "Ultra"
         }
-      },
-      "badge": "HIGH END",
-      "icon": "▰"
+      }
     },
     {
       "id": "gpu-rx-9070-xt",
@@ -99,8 +92,7 @@
           "resolution": "1440p",
           "preset": "Ultra"
         }
-      },
-      "icon": "▰"
+      }
     }
   ]
 }

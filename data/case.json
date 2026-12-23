@@ -17,8 +17,7 @@
       "maxCoolerHeight": 167,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-panoramic-gaming",
@@ -33,8 +32,7 @@
       "maxCoolerHeight": 165,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-showcase-tower",
@@ -49,8 +47,7 @@
       "maxCoolerHeight": 180,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-cabinet-mid-tower",
@@ -64,8 +61,7 @@
       "maxCoolerHeight": 160,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-basic-mesh",
@@ -80,9 +76,7 @@
       "maxCoolerHeight": 155,
       "supportedFormFactors": ["mATX", "Mini-ITX"],
       "formFactor": "mATX",
-      "previewable": true,
-      "badge": "COMPACT",
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-crystal-vertical",
@@ -97,8 +91,7 @@
       "maxCoolerHeight": 180,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     },
     {
       "id": "case-open-frame",
@@ -113,8 +106,7 @@
       "maxCoolerHeight": 175,
       "supportedFormFactors": ["ATX", "mATX", "Mini-ITX"],
       "formFactor": "ATX",
-      "previewable": true,
-      "icon": "▤"
+      "previewable": true
     }
   ]
 }

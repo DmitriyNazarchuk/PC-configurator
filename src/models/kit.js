@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { newCanvas } from './device.js';
 
 /* ------------------------------------------------------------------ assets */
 
@@ -24,9 +25,7 @@ export function createAssets(environment = null) {
 
   const canvasTexture = (key, width, height, draw, srgb = true) => {
     if (!textures.has(key)) {
-      const c = document.createElement('canvas');
-      c.width = width;
-      c.height = height;
+      const c = newCanvas(width, height);
       draw(c.getContext('2d'), width, height);
       const texture = new THREE.CanvasTexture(c);
       texture.wrapS = THREE.RepeatWrapping;
@@ -262,6 +261,8 @@ export function createAssets(environment = null) {
           transparent: true,
           depthWrite: false,
           side: THREE.DoubleSide,
+          // A flat sheet needs no separate pass for its far side.
+          forceSinglePass: true,
         });
         mesh.userData.order = 1;
         return mesh;
@@ -483,9 +484,7 @@ export function canvasMaterial(
   draw,
   { emissive = false, roughness = 0.55, metalness = 0.1, transparent = false } = {},
 ) {
-  const c = document.createElement('canvas');
-  c.width = width;
-  c.height = height;
+  const c = newCanvas(width, height);
   draw(c.getContext('2d'), width, height);
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -513,7 +512,7 @@ export function shade(color, factor) {
  * A photo studio to reflect: dark room, large softbox overhead, strip lights at the sides and a
  * low bounce card. Long rectangular lights are what make painted steel and glass read as such.
  */
-export function createStudioEnvironment(renderer) {
+export function createStudioEnvironment(renderer, pmrem = new THREE.PMREMGenerator(renderer)) {
   const room = new THREE.Scene();
   const panels = [];
   const panel = (w, h, position, intensity, tint = 0xffffff, roll = 0) => {
@@ -542,7 +541,6 @@ export function createStudioEnvironment(renderer) {
   panel(0.18, 6, [-1.7, 1.4, 6.8], 5, 0xffffff, 0.35);
   panel(8, 4, [0, 2.5, -7], 6, 0xdfe8ff);
   panel(9, 9, [0, -6, 0], 1.5);
-  const pmrem = new THREE.PMREMGenerator(renderer);
   const target = pmrem.fromScene(room, 0.02);
   panels.forEach((mesh) => {
     mesh.geometry.dispose();

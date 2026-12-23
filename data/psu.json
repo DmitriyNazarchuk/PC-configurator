@@ -12,8 +12,7 @@
       "specs": "650 W · 80+ Gold · fully modular · ATX 3.1",
       "price": 89,
       "wattage": 0,
-      "capacity": 650,
-      "icon": "▣"
+      "capacity": 650
     },
     {
       "id": "psu-bequiet-purepower-750",
@@ -23,9 +22,7 @@
       "specs": "750 W · 80+ Gold · fully modular · ATX 3.1",
       "price": 109,
       "wattage": 0,
-      "capacity": 750,
-      "badge": "POPULAR",
-      "icon": "▣"
+      "capacity": 750
     },
     {
       "id": "psu-msi-mag-850gl",
@@ -35,8 +32,7 @@
       "specs": "850 W · 80+ Gold · fully modular · ATX 3.0",
       "price": 119,
       "wattage": 0,
-      "capacity": 850,
-      "icon": "▣"
+      "capacity": 850
     },
     {
       "id": "psu-corsair-rm1000x",
@@ -46,8 +42,7 @@
       "specs": "1000 W · 80+ Gold · fully modular · ATX 3.1",
       "price": 179,
       "wattage": 0,
-      "capacity": 1000,
-      "icon": "▣"
+      "capacity": 1000
     },
     {
       "id": "psu-bequiet-darkpower-1200",
@@ -57,8 +52,7 @@
       "specs": "1200 W · 80+ Titanium · fully modular",
       "price": 339,
       "wattage": 0,
-      "capacity": 1200,
-      "icon": "▣"
+      "capacity": 1200
     }
   ]
 }

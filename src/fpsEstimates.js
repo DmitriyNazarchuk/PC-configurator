@@ -29,3 +29,8 @@ export function getCyberpunkEstimate(selectedParts) {
     max: Math.round(estimate.max * cpuFactor * ramFactor),
   };
 }
+
+/** "50–62", or a dash when there is no estimate. */
+export function fpsLabel(estimate) {
+  return estimate ? `${estimate.min}–${estimate.max}` : '—';
+}

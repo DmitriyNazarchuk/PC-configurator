@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 
-export function useBackgroundScene() {
+/** The moving constellation behind a page. */
+export function useBackgroundScene(enabled = true) {
   useEffect(() => {
+    if (!enabled) return undefined;
     let active = true;
     let dispose = () => {};
     let idleId;
@@ -26,5 +28,5 @@ export function useBackgroundScene() {
       else window.clearTimeout(idleId);
       dispose();
     };
-  }, []);
+  }, [enabled]);
 }

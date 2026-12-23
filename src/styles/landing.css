@@ -1,0 +1,325 @@
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- First screen ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  min-height: clamp(540px, calc(100svh - 72px), 620px);
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.hero-copy {
+  max-width: 610px;
+  padding: 32px 0 60px;
+}
+.hero h1 {
+  font-size: clamp(42px, 4.6vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.07em;
+  text-wrap: wrap;
+}
+.hero-lede {
+  max-width: 510px;
+  margin: 24px 0 26px;
+  color: color-mix(in srgb, var(--text) 78%, var(--muted));
+  font-size: 14px;
+  line-height: 1.6;
+}
+.hero-features {
+  display: flex;
+  max-width: 420px;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 28px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  list-style: none;
+}
+.hero-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-features li::before {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--dot, var(--accent-2));
+  content: '';
+}
+.hero-features li:nth-child(2) {
+  --dot: var(--muted);
+}
+.hero-features li:nth-child(3) {
+  --dot: var(--accent);
+}
+.hero .btn {
+  gap: 18px;
+  font-size: 14px;
+}
+.hero .btn span {
+  font-size: 17px;
+}
+.hero-caption {
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.hero-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+}
+.hero-media :is(img, video, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The hidden video feeds the canvas in Safari. It stays in layout so iOS keeps playing it. */
+.hero-media .alpha-video-source {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-line {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- Ready-made builds ---------- */
+.landing-builds {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+  gap: 50px;
+  padding: 48px 0 54px;
+}
+.landing-builds h2 {
+  font-size: clamp(30px, 3.2vw, 44px);
+  letter-spacing: -0.05em;
+}
+.landing-builds-text {
+  max-width: 340px;
+  margin: 12px 0 26px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.landing-link {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 16px;
+  transition: color 180ms ease;
+}
+.landing-link:hover {
+  color: var(--accent);
+}
+.landing-link.is-small {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.landing-link span {
+  font-size: 17px;
+}
+.landing-panel {
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.landing-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+}
+.landing-panel-head h3 {
+  color: color-mix(in srgb, var(--text) 78%, var(--muted));
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.landing-panel-head a {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.landing-panel-head a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.landing-panel > p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.landing-builds-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.landing-build {
+  --stage: radial-gradient(ellipse at 50% 38%, #1b3a3b, var(--bg) 74%);
+  --stage-end: var(--bg);
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 0.82;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--stage);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.landing-build:hover {
+  border-color: var(--glow);
+  box-shadow:
+    0 14px 30px rgb(0 0 0 / 28%),
+    0 0 26px color-mix(in srgb, var(--glow) 16%, transparent);
+  transform: translateY(-3px);
+}
+.landing-build img {
+  position: absolute;
+  inset: 2% 0 auto;
+  width: 100%;
+  height: 66%;
+  object-fit: contain;
+}
+.landing-build-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 4px;
+  padding: 34px 12px 12px;
+  background: linear-gradient(transparent, var(--stage-end) 62%);
+}
+.landing-build-copy small {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.landing-build-copy strong {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.landing-build-copy span {
+  color: color-mix(in srgb, var(--text) 62%, var(--muted));
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  letter-spacing: -0.04em;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.landing-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  color: color-mix(in srgb, var(--text) 62%, var(--muted));
+  font-size: 13px;
+}
+.landing-bottom a {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.landing .site-footer {
+  margin-top: 0;
+}
+
+:root[data-theme='light'] .landing-build {
+  --stage: radial-gradient(ellipse at 50% 38%, #ffffff, #e6e1d8 78%);
+  --stage-end: #f6f3ed;
+}
+
+@media (max-width: 1100px) {
+  .landing-builds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .landing-builds-text {
+    max-width: 56ch;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 20px;
+  }
+  /* On a phone the animation goes right under the headline. */
+  .hero-copy {
+    display: contents;
+  }
+  .hero-copy > * {
+    order: 1;
+    justify-self: start;
+  }
+  .hero .eyebrow,
+  .hero h1 {
+    order: -1;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 12vw, 58px);
+  }
+  .hero-media {
+    aspect-ratio: 1.08;
+  }
+  .hero-lede {
+    margin: 14px 0 20px;
+  }
+  .hero-line {
+    position: static;
+    flex-direction: column;
+    order: 2;
+    gap: 4px;
+    margin-top: 26px;
+  }
+  .landing-builds {
+    padding: 40px 0;
+  }
+  .landing-panel {
+    padding: 14px;
+  }
+  .landing-builds-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-build {
+    aspect-ratio: 1.12;
+  }
+}

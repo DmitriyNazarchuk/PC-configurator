@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BuildLab — PC Builder</title>
+    <meta
+      name="description"
+      content="Pick PC parts, check that they fit together and see the build in 3D."
+    />
+    <meta name="theme-color" content="#081314" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
       href="/fonts/jetbrains-mono-regular.woff2"
@@ -17,13 +24,27 @@
       type="font/woff2"
       crossorigin
     />
-    <meta name="theme-color" content="#101211" />
-    <title>BuildLab — PC Builder</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BuildLab — PC Builder" />
+    <meta
+      property="og:description"
+      content="Pick PC parts, check that they fit together and see the build in 3D."
+    />
+    <meta
+      property="og:image"
+      content="https://pc-configurator-rust.vercel.app/pc-builds/posters/midnight-1440p.webp"
+    />
+    <script>
+      // Before the first paint, so the light theme does not start with a dark flash.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem('buildlab-preferences')) || {};
+        if (theme === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="root">
-      <div style="padding: 32px; color: #c9f16d; font: 14px system-ui">Loading BuildLab…</div>
-    </div>
+    <div id="root"></div>
+    <noscript>BuildLab needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,12 +1,12 @@
 // Three keyboards. All keycaps of a board are one mesh with one picture over the whole set, seen
 // from above, so legends, colours and artwork cost a single draw call.
 import * as THREE from 'three';
+import { device } from './device.js';
 import { loftGeometry, roundedRing, smooth } from './loft.js';
 import { PartBuilder } from './part-builder.js';
 
 const U = 0.01905; // one key unit
 const CAP_LIFT = 0.0042; // from the plate to the lower edge of a cap
-const coarse = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 /* ------------------------------------------------------------------ key layouts */
 
@@ -428,7 +428,7 @@ export function buildGamingKeyboard(assets) {
   const deck = assets.satin(0x2f3238, { rough: 0.36, metal: 0.85 });
   const trim = assets.satin(0x8f98a5, { rough: 0.24, metal: 0.95 });
   const rubber = assets.std(0x0d0e10, 0.95, 0);
-  const width = coarse() ? 2048 : 3072;
+  const width = device.coarse ? 2048 : 3072;
 
   const legend = (ctx, key, r, mm, color) => {
     ctx.fillStyle = color;
@@ -914,7 +914,7 @@ export function buildPastelKeyboard(assets) {
   const mint = assets.coat(0x7fcdbb, { rough: 0.42, metal: 0.25 });
   const brass = assets.satin(0xe0b866, { rough: 0.34, metal: 0.82 });
   const rubber = assets.std(0x4b5450, 0.9, 0);
-  const width = coarse() ? 2048 : 3072;
+  const width = device.coarse ? 2048 : 3072;
   const palette = {
     letters: ['#f3ecdc', '#4f7f75'],
     mod: ['#84cdbc', '#f7f3e6'],
@@ -1157,7 +1157,7 @@ export function buildSakuraKeyboard(assets) {
   const pink = assets.coat(0xe59fb0, { rough: 0.36, metal: 0.45, grain: 0.12 });
   const gold = assets.satin(0xe8b295, { rough: 0.34, metal: 0.82 });
   const rubber = assets.std(0x6b4650, 0.9, 0);
-  const width = coarse() ? 2048 : 3072;
+  const width = device.coarse ? 2048 : 3072;
   const mods = new Set(['mod', 'arrow']);
   const paint = (ctx, key, r, mm) => {
     const { label } = key;

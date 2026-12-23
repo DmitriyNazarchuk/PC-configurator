@@ -13,8 +13,7 @@
       "price": 45,
       "wattage": 6,
       "height": 157,
-      "supportedSockets": ["AM5", "LGA1700", "LGA1851"],
-      "icon": "❄"
+      "supportedSockets": ["AM5", "LGA1700", "LGA1851"]
     },
     {
       "id": "cooler-deepcool-ak620",
@@ -25,9 +24,7 @@
       "price": 65,
       "wattage": 6,
       "height": 160,
-      "supportedSockets": ["AM5", "LGA1700", "LGA1851"],
-      "badge": "POPULAR",
-      "icon": "❄"
+      "supportedSockets": ["AM5", "LGA1700", "LGA1851"]
     },
     {
       "id": "cooler-noctua-nhd15",
@@ -38,8 +35,7 @@
       "price": 119,
       "wattage": 6,
       "height": 165,
-      "supportedSockets": ["AM5", "LGA1700", "LGA1851"],
-      "icon": "❄"
+      "supportedSockets": ["AM5", "LGA1700", "LGA1851"]
     },
     {
       "id": "cooler-arctic-lf-iii-240",
@@ -51,8 +47,7 @@
       "wattage": 12,
       "height": 0,
       "radiator": 240,
-      "supportedSockets": ["AM5", "LGA1700", "LGA1851"],
-      "icon": "❄"
+      "supportedSockets": ["AM5", "LGA1700", "LGA1851"]
     },
     {
       "id": "cooler-arctic-lf-iii-360",
@@ -64,8 +59,7 @@
       "wattage": 14,
       "height": 0,
       "radiator": 360,
-      "supportedSockets": ["AM5", "LGA1700", "LGA1851"],
-      "icon": "❄"
+      "supportedSockets": ["AM5", "LGA1700", "LGA1851"]
     }
   ]
 }

@@ -64,7 +64,6 @@ export const loadCatalog = createAsyncThunk('builder/loadCatalog', async (_, { s
       return {
         catalog,
         selection: selectionFromIds(sharedBuild.components, catalog.items),
-        canPersistSelection: false,
       };
     } catch (error) {
       if (signal.aborted) throw error;
@@ -80,7 +79,6 @@ export const loadCatalog = createAsyncThunk('builder/loadCatalog', async (_, { s
   return {
     catalog,
     selection: validateSelection(readSavedSelection(), catalog.items),
-    canPersistSelection: true,
   };
 });
 
@@ -106,9 +104,6 @@ const builderSlice = createSlice({
     items: [],
     selected: { ...emptySelection },
     activeCategory: 'case',
-    modal: null,
-    searchQuery: '',
-    sortOrder: 'recommended',
     loading: true,
     error: '',
     currency: 'GBP',
@@ -117,57 +112,45 @@ const builderSlice = createSlice({
     check: null,
     checkError: '',
     slotOptions: null,
-    slotLoading: false,
     slotError: '',
-    canPersistSelection: false,
+    edited: false, // the visitor changed something, so the build is now their own
   },
   reducers: {
     setPart(state, action) {
       const { category, id } = action.payload;
       state.selected[category] = id;
-      state.activeCategory = category;
-      state.modal = null;
-      state.slotOptions = null;
-      state.slotLoading = false;
       state.check = null;
       state.checkError = '';
-      state.canPersistSelection = true;
+      state.edited = true;
     },
-    setModal(state, action) {
-      state.modal = action.payload;
+    setCategory(state, action) {
+      if (state.activeCategory === action.payload) return;
+      state.activeCategory = action.payload;
       state.slotOptions = null;
-      state.slotLoading = Boolean(action.payload);
       state.slotError = '';
-      state.searchQuery = '';
-    },
-    setSearchQuery(state, action) {
-      state.searchQuery = action.payload;
-    },
-    setSortOrder(state, action) {
-      state.sortOrder = action.payload;
     },
     resetBuild(state) {
       state.selected = { ...emptySelection };
       state.activeCategory = 'case';
-      state.modal = null;
       state.slotOptions = null;
-      state.slotLoading = false;
       state.slotError = '';
       state.check = null;
       state.checkError = '';
-      state.canPersistSelection = true;
+      state.edited = true;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loadCatalog.fulfilled, (state, action) => {
-        const { catalog, selection, canPersistSelection } = action.payload;
+        const { catalog, selection } = action.payload;
         state.items = catalog.items;
         state.currency = catalog.currency || 'GBP';
         state.source = catalog.source || 'Local JSON catalog';
         state.warnings = catalog.warnings || [];
         state.selected = selection;
-        state.canPersistSelection = canPersistSelection;
+        state.activeCategory = COMPONENT_CATEGORIES.find((id) => !selection[id]) || 'case';
+        state.edited = false;
+        state.check = null;
         state.loading = false;
       })
       .addCase(loadCatalog.rejected, (state, action) => {
@@ -175,19 +158,13 @@ const builderSlice = createSlice({
         state.error = action.error.message || 'Could not load the catalog.';
         state.loading = false;
       })
-      .addCase(loadComponentOptions.pending, (state) => {
-        state.slotLoading = true;
-        state.slotError = '';
-      })
       .addCase(loadComponentOptions.fulfilled, (state, action) => {
         state.slotOptions = action.payload.items || [];
-        state.slotLoading = false;
         state.slotError = '';
       })
       .addCase(loadComponentOptions.rejected, (state, action) => {
         if (action.meta.aborted) return;
-        state.slotOptions = [];
-        state.slotLoading = false;
+        state.slotOptions = null;
         state.slotError = action.error.message || 'Could not load component options.';
       })
       .addCase(checkBuild.fulfilled, (state, action) => {

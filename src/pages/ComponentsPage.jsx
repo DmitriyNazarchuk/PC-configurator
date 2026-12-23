@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { catalog } from '../lib/catalog.js';
-import PartIcon from './components/PartIcon.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { COMPONENT_CATEGORIES, formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { useProductThumbnails } from './hooks/useProductThumbnails.js';
-import { createTranslator } from './i18n.js';
-import './landing.css';
-import './builds.css';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import { catalog } from '../../lib/catalog.js';
+import PartIcon from '../components/PartIcon.jsx';
+import { COMPONENT_CATEGORIES } from '../constants.js';
+import { useProductThumbnails } from '../hooks/useProductThumbnails.js';
+import '../styles/builds.css';
 
 const categoryKey = (category) => `category${category[0].toUpperCase()}${category.slice(1)}`;
 
@@ -17,18 +15,12 @@ function typeFromUrl() {
 }
 
 export default function ComponentsPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, money } = page;
   const [type, setType] = useState(typeFromUrl);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('featured');
   const tabsRef = useRef(null);
-  const money = (amount) => formatMoney(amount, currency, language);
-
-  useEffect(() => {
-    document.title = t('componentsPageTitle');
-  }, [t]);
 
   // On phones the tabs scroll sideways, so bring the chosen one into view.
   useEffect(() => {
@@ -58,21 +50,10 @@ export default function ComponentsPage() {
   };
 
   return (
-    <main className="landing-page builds-page">
-      <SiteHeader
-        t={t}
-        preferences={preferences}
-        updatePreference={updatePreference}
-        active="components"
-        showCurrency
-      />
-
-      <section className="saved-hero">
-        <p className="landing-eyebrow">
-          <span /> {t('navComponents')}
-        </p>
+    <Page page={page} title={t('componentsPageTitle')} active="components" showCurrency>
+      <section className="page-hero">
         <h1>{t('componentsHeadline')}</h1>
-        <p className="landing-lede">{t('componentsLede', { count: catalog.items.length })}</p>
+        <p className="lede">{t('componentsLede', { count: catalog.items.length })}</p>
       </section>
 
       <div className="parts-toolbar">
@@ -132,6 +113,6 @@ export default function ComponentsPage() {
           {t('noMatchingParts')}
         </p>
       )}
-    </main>
+    </Page>
   );
 }

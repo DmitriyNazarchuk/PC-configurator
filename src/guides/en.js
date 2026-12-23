@@ -66,7 +66,7 @@ export default {
         body: [
           'A second SSD, extra fans and lighting are easy to add later. A processor on a platform with a future can also be replaced in a few years. Replacing a weak power supply or a cramped case means taking the PC apart, so choose those once.',
           {
-            note: 'Not sure where to start? Open one of our ready builds and change a part or two: compatibility is checked as you go.',
+            note: 'Not sure where to start? Open one of our ready-made builds and change a part or two: compatibility is checked as you go.',
           },
         ],
       },

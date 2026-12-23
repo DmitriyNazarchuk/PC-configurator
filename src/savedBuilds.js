@@ -3,6 +3,7 @@
 import { catalog, summarizeBuild } from '../lib/catalog.js';
 import { COMPONENT_CATEGORIES } from './constants.js';
 import { getCyberpunkEstimate } from './fpsEstimates.js';
+import { builderLink } from './shareLink.js';
 
 export const SAVED_BUILDS_KEY = 'buildlab-saved';
 
@@ -93,10 +94,6 @@ export function describeSavedBuild(entry) {
   const products = entry.parts.map((id) => productById.get(id)).filter(Boolean);
   const summary = summarizeBuild(products);
   const byCategory = Object.fromEntries(products.map((product) => [product.category, product]));
-  const token = btoa(JSON.stringify(products.map((product) => String(product.id))))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
   return {
     ...entry,
     products,
@@ -108,6 +105,6 @@ export function describeSavedBuild(entry) {
     compatible: summary.compatibility.compatible,
     fps: getCyberpunkEstimate(products),
     // A shared link needs a case; without one there is nothing to open.
-    builderHref: byCategory.case ? `/builder#build=BL-${token}` : '/builder',
+    builderHref: byCategory.case ? builderLink(products.map(({ id }) => id)) : '/builder',
   };
 }

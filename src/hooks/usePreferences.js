@@ -24,7 +24,7 @@ export function usePreferences() {
     document.documentElement.dataset.theme = preferences.theme;
     document.documentElement.lang = preferences.language;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = preferences.theme === 'light' ? '#f4f6f2' : '#101211';
+    if (themeColor) themeColor.content = preferences.theme === 'light' ? '#f1efeb' : '#081314';
   }, [preferences.language, preferences.theme]);
 
   useEffect(() => {

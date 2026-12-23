@@ -1,15 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { fpsLabel } from './BuildsPage.jsx';
-import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
-import PartIcon from './components/PartIcon.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { getCuratedBuild, getCuratedBuilds } from './curatedBuilds.js';
-import { SETUP_FEE_GBP, formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { usePagePreview } from './hooks/usePreview.js';
-import { createTranslator } from './i18n.js';
-import './landing.css';
-import './builds.css';
+import React, { useMemo, useState } from 'react';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import BuildModel, { PreviewToggle } from '../components/BuildModel.jsx';
+import PartIcon from '../components/PartIcon.jsx';
+import { getCuratedBuild, getCuratedBuilds } from '../curatedBuilds.js';
+import { SETUP_FEE_GBP } from '../constants.js';
+import { fpsLabel } from '../fpsEstimates.js';
+import { usePagePreview } from '../hooks/usePreview.js';
+import '../styles/builds.css';
 
 function buildIdFromPath() {
   const match = window.location.pathname.match(/^\/build\/([^/]+)\/?$/);
@@ -18,23 +16,19 @@ function buildIdFromPath() {
 
 function NotFound({ t }) {
   return (
-    <section className="build-missing">
-      <p className="landing-eyebrow">
-        <span /> 404
-      </p>
+    <section className="message-page">
       <h1>{t('buildNotFoundTitle')}</h1>
       <p>{t('buildNotFoundText')}</p>
-      <a className="landing-cta" href="/builds">
-        {t('browseBuilds')} <span aria-hidden="true">→</span>
+      <a className="btn primary" href="/builds">
+        {t('browseBuilds')}
       </a>
     </section>
   );
 }
 
 export default function BuildDetailPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language, money } = page;
   const id = buildIdFromPath();
   const build = useMemo(() => getCuratedBuild(id, language), [id, language]);
   const others = useMemo(
@@ -43,12 +37,7 @@ export default function BuildDetailPage() {
   );
   const [copied, setCopied] = useState(false);
   const preview = usePagePreview(id);
-  const money = (amount) => formatMoney(amount, currency, language);
   const categoryLabel = (category) => t(`category${category[0].toUpperCase()}${category.slice(1)}`);
-
-  useEffect(() => {
-    document.title = build ? `${build.name} — BuildLab` : t('buildNotFoundTitle');
-  }, [build, t]);
 
   const copyLink = async () => {
     try {
@@ -61,26 +50,23 @@ export default function BuildDetailPage() {
   };
 
   return (
-    <main className="landing-page builds-page build-detail-page">
-      <SiteHeader
-        t={t}
-        preferences={preferences}
-        updatePreference={updatePreference}
-        active="builds"
-        showCurrency
-      />
-
+    <Page
+      page={page}
+      title={build ? `${build.name} — BuildLab` : t('buildNotFoundTitle')}
+      active="builds"
+      showCurrency
+    >
       {!build ? (
         <NotFound t={t} />
       ) : (
         <>
-          <nav className="build-breadcrumb" aria-label={t('breadcrumb')}>
+          <nav className="breadcrumb" aria-label={t('breadcrumb')}>
             <a href="/builds">{t('navBuilds')}</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{build.name}</span>
           </nav>
 
-          <section className="detail-hero" style={{ '--accent': build.accent }}>
+          <section className="detail-hero">
             <BuildModel
               build={build}
               preview={preview}
@@ -96,7 +82,7 @@ export default function BuildDetailPage() {
                     <div className="detail-stage-bar">
                       <span>{t('previewControls')}</span>
                       <button type="button" onClick={resetView}>
-                        ↺ {t('resetView')}
+                        {t('resetView')}
                       </button>
                     </div>
                   )}
@@ -105,9 +91,7 @@ export default function BuildDetailPage() {
             </BuildModel>
 
             <div className="detail-summary">
-              <p className="detail-tier">
-                <i aria-hidden="true" /> {build.tier}
-              </p>
+              <p className="detail-tier">{build.tier}</p>
               <h1>{build.name}</h1>
               <p className="detail-description">{build.description}</p>
               <ul className="detail-tags" aria-label={t('bestFor')}>
@@ -131,7 +115,7 @@ export default function BuildDetailPage() {
                 <div>
                   <dt>{t('buildFpsLong')}</dt>
                   <dd>
-                    {fpsLabel(build, t)} <i>FPS</i>
+                    {fpsLabel(build.fps)} <i>FPS</i>
                   </dd>
                   {build.fps && (
                     <small>
@@ -156,11 +140,11 @@ export default function BuildDetailPage() {
               </dl>
 
               <div className="detail-actions">
-                <a className="landing-cta" href={build.builderHref}>
-                  {t('customizeInBuilder')} <span aria-hidden="true">↗</span>
+                <a className="btn primary large" href={build.builderHref}>
+                  {t('customizeInBuilder')}
                 </a>
-                <button type="button" className="detail-secondary" onClick={copyLink}>
-                  {copied ? `✓ ${t('linkCopied')}` : t('copyLink')}
+                <button type="button" className="btn large" onClick={copyLink}>
+                  {t(copied ? 'linkCopied' : 'copyLink')}
                 </button>
               </div>
               <p className="detail-hint">{t('customizeHint')}</p>
@@ -168,10 +152,7 @@ export default function BuildDetailPage() {
           </section>
 
           <section className="detail-parts">
-            <div className="builds-section-head">
-              <p className="landing-eyebrow">
-                <span /> {t('partsEyebrow', { count: build.products.length })}
-              </p>
+            <div className="section-head">
               <h2>{t('partsTitle')}</h2>
             </div>
             <ol className="parts-list">
@@ -196,16 +177,12 @@ export default function BuildDetailPage() {
           </section>
 
           <section className="detail-highlights">
-            <div className="builds-section-head">
-              <p className="landing-eyebrow">
-                <span /> {t('highlightsEyebrow')}
-              </p>
+            <div className="section-head">
               <h2>{t('highlightsTitle')}</h2>
             </div>
             <div className="highlight-grid">
-              {build.highlights.map(([title, text], index) => (
+              {build.highlights.map(([title, text]) => (
                 <article key={title}>
-                  <span>{String(index + 1).padStart(2, '0')}</span>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </article>
@@ -214,45 +191,25 @@ export default function BuildDetailPage() {
           </section>
 
           <section className="detail-others">
-            <div className="builds-section-head">
-              <p className="landing-eyebrow">
-                <span /> {t('otherBuildsEyebrow')}
-              </p>
+            <div className="section-head">
               <h2>{t('otherBuildsTitle')}</h2>
             </div>
             <div className="others-grid">
               {others.map((item) => (
-                <a
-                  key={item.id}
-                  className="other-card"
-                  href={item.href}
-                  style={{ '--accent': item.accent }}
-                >
+                <a key={item.id} className="other-card" href={item.href}>
                   <span className="other-tier">{item.tier}</span>
                   <strong>{item.name}</strong>
                   <span className="other-tagline">{item.tagline}</span>
                   <span className="other-foot">
                     <b>{money(item.total)}</b>
-                    <span>
-                      {t('viewBuild')} <span aria-hidden="true">→</span>
-                    </span>
+                    <span>{t('viewBuild')}</span>
                   </span>
                 </a>
               ))}
-              <a className="other-card other-all" href="/builds">
-                <span className="other-tier">{t('curatedBuilds')}</span>
-                <strong>{t('browseBuilds')}</strong>
-                <span className="other-tagline">{t('compareTitle')}</span>
-                <span className="other-foot">
-                  <span>
-                    {t('viewAll')} <span aria-hidden="true">→</span>
-                  </span>
-                </span>
-              </a>
             </div>
           </section>
         </>
       )}
-    </main>
+    </Page>
   );
 }

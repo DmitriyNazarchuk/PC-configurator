@@ -182,11 +182,6 @@ const categoryKey = (type) => `category${type[0].toUpperCase()}${type.slice(1)}`
 export const guideTypeLabel = (guide, t) =>
   t(guide.type === 'start' ? 'guideStartLabel' : categoryKey(guide.type));
 
-export const formatDate = (date, language) =>
-  new Intl.DateTimeFormat(language === 'sl' ? 'sl-SI' : 'en-GB', { dateStyle: 'long' }).format(
-    new Date(date),
-  );
-
 export const getGuide = (slug) => GUIDES.find((guide) => guide.slug === slug);
 
 export async function loadGuideText(slug, language) {

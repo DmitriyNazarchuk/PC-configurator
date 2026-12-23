@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { formatDate } from '../guides/index.js';
+import { formatDate } from '../constants.js';
 
 /** Headlines from hardware sites (api/news.js). Without `topic` it shows all of them. */
 export default function HardwareNews({ t, language, topic, limit }) {
@@ -33,7 +33,7 @@ export default function HardwareNews({ t, language, topic, limit }) {
             <li key={item.url}>
               <a href={item.url} target="_blank" rel="noopener noreferrer" lang="en">
                 {item.title}
-                <span className="sr-only"> ({t('opensNewTab')})</span>
+                <span className="visually-hidden"> ({t('opensNewTab')})</span>
               </a>
               <small>
                 {item.source} · {formatDate(item.date, language)}

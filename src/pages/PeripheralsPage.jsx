@@ -1,20 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { useCardPreview } from './hooks/usePreview.js';
-import { createTranslator } from './i18n.js';
-import { PERIPHERALS, PERIPHERAL_TYPES } from './peripherals.js';
-import './landing.css';
-import './builds.css';
+import React, { useState } from 'react';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import BuildModel, { PreviewToggle } from '../components/BuildModel.jsx';
+import { useCardPreview } from '../hooks/usePreview.js';
+import { PERIPHERALS, PERIPHERAL_TYPES } from '../peripherals.js';
+import '../styles/builds.css';
 
 const typeKey = (type) => `peripheral${type[0].toUpperCase()}${type.slice(1)}`;
 
 function PeripheralCard({ item, language, money, t }) {
   const preview = useCardPreview(item.id);
   return (
-    <li className="part-card peripheral-card" style={{ '--accent': item.accent }}>
+    <li className="part-card peripheral-card" style={{ '--glow': item.accent }}>
       <div className="peripheral-art">
         <BuildModel
           build={item}
@@ -37,36 +34,19 @@ function PeripheralCard({ item, language, money, t }) {
 }
 
 export default function PeripheralsPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language, money } = page;
   const [type, setType] = useState(() => {
     const value = new URLSearchParams(window.location.search).get('type');
     return PERIPHERAL_TYPES.includes(value) ? value : 'all';
   });
   const shown = PERIPHERALS.filter((item) => type === 'all' || item.type === type);
-  const money = (amount) => formatMoney(amount, currency, language);
-
-  useEffect(() => {
-    document.title = t('peripheralsPageTitle');
-  }, [t]);
 
   return (
-    <main className="landing-page builds-page">
-      <SiteHeader
-        t={t}
-        preferences={preferences}
-        updatePreference={updatePreference}
-        active="peripherals"
-        showCurrency
-      />
-
-      <section className="saved-hero">
-        <p className="landing-eyebrow">
-          <span /> {t('navPeripherals')}
-        </p>
+    <Page page={page} title={t('peripheralsPageTitle')} active="peripherals" showCurrency>
+      <section className="page-hero">
         <h1>{t('peripheralsHeadline')}</h1>
-        <p className="landing-lede">{t('peripheralsLede')}</p>
+        <p className="lede">{t('peripheralsLede')}</p>
       </section>
 
       <div className="parts-toolbar">
@@ -89,6 +69,6 @@ export default function PeripheralsPage() {
           <PeripheralCard key={item.id} item={item} language={language} money={money} t={t} />
         ))}
       </ul>
-    </main>
+    </Page>
   );
 }

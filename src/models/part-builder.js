@@ -143,6 +143,42 @@ const FACING = {
 };
 const shift = new THREE.Matrix4();
 
+const twins = new WeakMap();
+/**
+ * Instances and single meshes need different shaders. If they shared a material, three would choose
+ * its shader again on every switch, many times a frame, so instances get a copy of their own.
+ */
+function forInstances(material) {
+  let twin = twins.get(material);
+  if (!twin) {
+    twin = material.clone();
+    twin.onBeforeCompile = material.onBeforeCompile;
+    twins.set(material, twin);
+    material.addEventListener('dispose', () => twin.dispose());
+  }
+  return twin;
+}
+
+// Cutting holes into sheet metal is the slowest step of modelling. A part is built again when the
+// case around it changes, so the sheets that were cut last are kept.
+const MAX_SHEETS = 600;
+const sheets = new Map();
+function cutSheet(outline, holes, settings) {
+  const key = JSON.stringify([outline, holes, settings]);
+  let sheet = sheets.get(key);
+  if (sheet) sheets.delete(key);
+  else {
+    const { attributes } = new THREE.ExtrudeGeometry(outlineShape(outline, holes), settings);
+    sheet = { position: attributes.position.array, normal: attributes.normal.array };
+    if (sheets.size >= MAX_SHEETS) sheets.delete(sheets.keys().next().value);
+  }
+  sheets.set(key, sheet);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(sheet.position.slice(), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(sheet.normal.slice(), 3));
+  return geometry;
+}
+
 /** Matrix that stands a drawing in x and y on the given axis, with its face at `at`. */
 const stand = (facing, at) =>
   new THREE.Matrix4()
@@ -294,7 +330,7 @@ export class PartBuilder {
     material,
     { bevel = 0, curve = 8, ...options } = {},
   ) {
-    const geometry = new THREE.ExtrudeGeometry(outlineShape(outline, holes), {
+    const geometry = cutSheet(outline, holes, {
       depth: Math.max(0.0001, thickness - bevel * 2),
       bevelEnabled: bevel > 0,
       bevelThickness: bevel,
@@ -376,7 +412,7 @@ export class PartBuilder {
 
   /** Repeat one geometry many times in a single draw call. Matrices are in builder space. */
   repeat(geometry, material, matrices, { shadow = true } = {}) {
-    const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
+    const mesh = new THREE.InstancedMesh(geometry, forInstances(material), matrices.length);
     const outer = this.transforms.at(-1);
     matrices.forEach((matrix, i) => mesh.setMatrixAt(i, outer.clone().multiply(matrix)));
     mesh.userData.noShadow = !shadow;
@@ -399,7 +435,7 @@ export class PartBuilder {
   array(part, matrices) {
     const outer = this.transforms.at(-1);
     return part.flush((geometry, material) => {
-      const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
+      const mesh = new THREE.InstancedMesh(geometry, forInstances(material), matrices.length);
       matrices.forEach((matrix, i) => mesh.setMatrixAt(i, outer.clone().multiply(matrix)));
       this.group.add(mesh);
       return mesh;

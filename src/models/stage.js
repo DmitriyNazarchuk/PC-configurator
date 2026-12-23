@@ -1,16 +1,21 @@
 // What every live 3D view shares: the studio lights, shadow flags, clean-up and a watcher that
 // trades resolution for smoothness on devices that cannot keep up.
 import * as THREE from 'three';
+import { device } from './device.js';
 
 const MAX_PIXEL_RATIO = 1.6;
 // The picture gets coarser, down to this ratio, while a device cannot keep up.
 const MIN_PIXEL_RATIO = 0.8;
-const SLOW_FRAME = 1 / 42;
+// Below this the picture visibly stutters; 60 Hz screens then show 30 frames a second.
+const SLOW_FRAME = 1 / 34;
+const VERY_SLOW_FRAME = 1 / 20;
+// Longer than any frame: the page was in the background or busy with something else.
+const PAUSE = 1.5;
 
-export const reduceMotion =
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const { reduceMotion } = device;
 
-export const screenPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+export const screenPixelRatio = () =>
+  Math.min(globalThis.devicePixelRatio || device.pixelRatio, MAX_PIXEL_RATIO);
 
 /** Renderer settings shared by all live views; throws when WebGL is not available. */
 export function createStageRenderer(canvas) {
@@ -34,12 +39,11 @@ export function createStageRenderer(canvas) {
 
 /** Studio lights. `reach` is half the size of the area that casts shadows, in metres. */
 export function addStudioLights(scene, reach = 0.5) {
-  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   scene.add(new THREE.HemisphereLight(0xeef2ff, 0x34363b, 0.55));
   const key = new THREE.DirectionalLight(0xfff8f0, 2.8);
   key.position.set(1.0, 1.4, 2.6);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(touch ? 1024 : 2048);
+  key.shadow.mapSize.setScalar(device.coarse ? 1024 : 2048);
   Object.assign(key.shadow.camera, {
     left: -reach,
     right: reach,
@@ -127,32 +131,37 @@ export function disposePart(group) {
 }
 
 /**
- * Lowers the resolution step by step while frames are slow, and gives it back when that does not
- * clearly help (the frame rate is then limited by something other than drawing, such as a 30 Hz
+ * Lowers the resolution step by step while frames are slow, and takes the last step back when it did
+ * not clearly help (the frame rate is then limited by something other than drawing, such as a 30 Hz
  * display or battery saving). Call the result every frame; `steady` is false while parts load.
  */
 export function createQualityWatcher(renderer) {
-  const quality = { full: 0, times: [], before: 0, locked: false };
+  const quality = { full: 0, times: [], before: 0, ratio: 0, locked: false };
   return (elapsed, steady) => {
     const full = screenPixelRatio();
     if (quality.full !== full)
       Object.assign(quality, { full, times: [], before: 0, locked: false });
     if (quality.locked) return;
-    if (!steady || elapsed > 0.25) {
+    if (!steady || elapsed > PAUSE) {
       quality.times.length = 0;
       return;
     }
     quality.times.push(elapsed);
-    if (quality.times.length < 45) return;
-    const typical = quality.times.sort((a, b) => a - b)[22];
+    // The slower a device is, the fewer frames it takes to notice.
+    const { length } = quality.times;
+    const watched = quality.times.reduce((sum, time) => sum + time, 0);
+    if (length < 45 && (length < 6 || watched < 1.5)) return;
+    const typical = quality.times.sort((a, b) => a - b)[length >> 1];
     quality.times = [];
     const ratio = renderer.getPixelRatio();
     if (quality.before && typical > quality.before * 0.84) {
-      renderer.setPixelRatio(full);
+      renderer.setPixelRatio(quality.ratio);
       quality.locked = true;
     } else if (typical > SLOW_FRAME && ratio > MIN_PIXEL_RATIO) {
-      quality.before = typical;
-      renderer.setPixelRatio(Math.max(MIN_PIXEL_RATIO, ratio * 0.8));
+      Object.assign(quality, { before: typical, ratio });
+      renderer.setPixelRatio(
+        Math.max(MIN_PIXEL_RATIO, ratio * (typical > VERY_SLOW_FRAME ? 0.6 : 0.8)),
+      );
     } else quality.before = 0;
   };
 }

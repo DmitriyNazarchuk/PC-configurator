@@ -39,7 +39,7 @@ export default function BuildModel({
   t,
   children,
 }) {
-  const canvasRef = useRef(null);
+  const stageRef = useRef(null);
   const viewerRef = useRef(null);
   const [state, setState] = useState('idle');
   const { mode, quiet = false, frameRef } = preview;
@@ -48,8 +48,8 @@ export default function BuildModel({
   const is3d = mode === '3d';
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!is3d || !canvas) return undefined;
+    const stage = stageRef.current;
+    if (!is3d || !stage) return undefined;
     let cancelled = false;
     let started = false;
     const fail = (error) => {
@@ -62,14 +62,14 @@ export default function BuildModel({
     const start = () => {
       started = true;
       setState('loading');
-      import('../build-viewer.js')
-        .then(({ mountBuildViewer }) => {
+      const viewer = interactive
+        ? import('../build-viewer.js').then((module) => module.mountBuildViewer)
+        : import('../preview/card-viewer.js').then((module) => module.mountCardViewer);
+      viewer
+        .then((mount) => {
           if (cancelled) return;
-          viewerRef.current = mountBuildViewer(canvas, build, {
+          viewerRef.current = mount(stage, build, {
             interactive,
-            yaw: build.view?.yaw,
-            exposure: build.view?.exposure,
-            pitch: build.view?.pitch,
             fill: interactive || build.products ? 0.93 : 0.99,
             onReady: () => {
               if (cancelled) return;
@@ -90,7 +90,7 @@ export default function BuildModel({
       },
       { rootMargin: '240px 0px' },
     );
-    observer.observe(canvas);
+    observer.observe(stage);
 
     return () => {
       cancelled = true;
@@ -108,11 +108,10 @@ export default function BuildModel({
     <div
       ref={frameRef}
       className={`build-model is-${is3d ? state : 'photo'} ${quiet ? 'is-quiet' : ''} ${className}`}
-      style={{ '--accent': build.accent }}
-      role="img"
+      style={{ '--glow': build.accent }}
+      role={children ? 'group' : 'img'}
       aria-label={label || build.name}
     >
-      <span className="build-model-glow" aria-hidden="true" />
       {/* The photo doubles as the placeholder while the 3D model loads. */}
       <img
         className="build-model-photo"
@@ -122,13 +121,13 @@ export default function BuildModel({
         decoding="async"
         draggable="false"
       />
-      {is3d && <canvas ref={canvasRef} />}
+      {is3d && <div ref={stageRef} className="build-model-stage" />}
       {is3d && !quiet && state !== 'ready' && (
         <span className="build-model-status" aria-hidden={state !== 'error'}>
           {state === 'error' ? t?.('buildModelError') : <span className="build-model-spinner" />}
         </span>
       )}
-      {children?.({ resetView: () => viewerRef.current?.resetView(), ready })}
+      {children?.({ resetView: () => viewerRef.current?.resetView?.(), ready })}
     </div>
   );
 }

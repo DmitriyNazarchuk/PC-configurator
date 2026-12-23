@@ -14,8 +14,7 @@
       "wattage": 10,
       "capacity": 32,
       "memoryType": "DDR5",
-      "fpsGamingFactor": 0.98,
-      "icon": "▥"
+      "fpsGamingFactor": 0.98
     },
     {
       "id": "ram-gskill-flare-32-6000",
@@ -27,9 +26,7 @@
       "wattage": 10,
       "capacity": 32,
       "memoryType": "DDR5",
-      "fpsGamingFactor": 1.0,
-      "badge": "VALUE PICK",
-      "icon": "▥"
+      "fpsGamingFactor": 1
     },
     {
       "id": "ram-corsair-vengeance-64-6000",
@@ -41,8 +38,7 @@
       "wattage": 14,
       "capacity": 64,
       "memoryType": "DDR5",
-      "fpsGamingFactor": 1.01,
-      "icon": "▥"
+      "fpsGamingFactor": 1.01
     },
     {
       "id": "ram-teamgroup-tforce-rgb-32",
@@ -54,8 +50,7 @@
       "wattage": 12,
       "capacity": 32,
       "memoryType": "DDR5",
-      "fpsGamingFactor": 1.01,
-      "icon": "▥"
+      "fpsGamingFactor": 1.01
     },
     {
       "id": "ram-gskill-trident-96-6000",
@@ -67,8 +62,7 @@
       "wattage": 16,
       "capacity": 96,
       "memoryType": "DDR5",
-      "fpsGamingFactor": 1.01,
-      "icon": "▥"
+      "fpsGamingFactor": 1.01
     }
   ]
 }

@@ -21,16 +21,22 @@ const mimeTypes = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
+
+// Only the names of the built files under /assets contain a hash, so only they never change.
+function cacheControl(path) {
+  if (path.startsWith(join(distributionDirectory, 'assets') + sep))
+    return 'public, max-age=31536000, immutable';
+  return extname(path) === '.html' ? 'no-cache' : 'public, max-age=3600';
+}
+
 function sendJson(response, status, payload) {
-  response.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
-  });
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(payload));
 }
 
@@ -81,8 +87,7 @@ async function serveStaticFile(request, response, pathname) {
       const content = await readFile(target);
       const headers = {
         'Content-Type': mimeTypes[extname(target).toLowerCase()] || 'application/octet-stream',
-        'Cache-Control':
-          extname(target) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
+        'Cache-Control': cacheControl(target),
         'Accept-Ranges': 'bytes',
       };
       // Safari only plays video from a server that answers byte-range requests.

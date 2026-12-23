@@ -1,18 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
-import PartIcon from './components/PartIcon.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { getCuratedBuilds } from './curatedBuilds.js';
-import { formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { useCardPreview } from './hooks/usePreview.js';
-import { createTranslator } from './i18n.js';
-import './landing.css';
-import './builds.css';
-
-export function fpsLabel(build, t) {
-  return build.fps ? `${build.fps.min}–${build.fps.max}` : '—';
-}
+import React, { useMemo, useState } from 'react';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import BuildModel, { PreviewToggle } from '../components/BuildModel.jsx';
+import PartIcon from '../components/PartIcon.jsx';
+import { getCuratedBuilds } from '../curatedBuilds.js';
+import { fpsLabel } from '../fpsEstimates.js';
+import { useCardPreview } from '../hooks/usePreview.js';
+import '../styles/builds.css';
 
 const SPEC_ROWS = [
   ['cpu', 'cpuShort'],
@@ -21,11 +15,11 @@ const SPEC_ROWS = [
   ['storage', 'storageShort'],
 ];
 
-function BuildCard({ build, index, money, t }) {
+function BuildCard({ build, money, t }) {
   const preview = useCardPreview(build.id);
   return (
-    <div className="preview-card-wrap" style={{ '--accent': build.accent }}>
-      <a className="curated-card" href={build.href} style={{ '--accent': build.accent }}>
+    <div className="preview-card-wrap" style={{ '--glow': build.accent }}>
+      <a className="curated-card" href={build.href}>
         <div className="curated-stage">
           <BuildModel
             build={build}
@@ -33,9 +27,7 @@ function BuildCard({ build, index, money, t }) {
             t={t}
             label={t('buildModelLabel', { name: build.name })}
           />
-          <span className="curated-tier">
-            {String(index + 1).padStart(2, '0')} · {build.tier}
-          </span>
+          <span className="curated-tier">{build.tier}</span>
         </div>
         <div className="curated-body">
           <h2>{build.name}</h2>
@@ -53,7 +45,7 @@ function BuildCard({ build, index, money, t }) {
             <span>
               <small>{t('buildFpsShort')}</small>
               <strong>
-                {fpsLabel(build, t)} <i>FPS</i>
+                {fpsLabel(build.fps)} <i>FPS</i>
               </strong>
             </span>
             <span>
@@ -65,9 +57,7 @@ function BuildCard({ build, index, money, t }) {
           </div>
           <div className="curated-foot">
             <strong>{money(build.total)}</strong>
-            <span className="curated-open">
-              {t('viewBuild')} <span aria-hidden="true">→</span>
-            </span>
+            <span className="curated-open">{t('viewBuild')}</span>
           </div>
         </div>
       </a>
@@ -104,7 +94,7 @@ function CompareTable({ builds, money, t }) {
     [t('psuShort'), (build) => build.byCategory.psu?.name],
     [
       t('buildFpsLong'),
-      (build) => (build.fps ? `${fpsLabel(build, t)} FPS · ${build.fps.resolution}` : '—'),
+      (build) => (build.fps ? `${fpsLabel(build.fps)} FPS · ${build.fps.resolution}` : '—'),
     ],
     [t('buildPowerLong'), (build) => `${build.power.draw} W / ${build.power.recommended} W`],
   ];
@@ -114,12 +104,11 @@ function CompareTable({ builds, money, t }) {
         <thead>
           <tr>
             <th scope="col">
-              <span className="sr-only">{t('compareFeature')}</span>
+              <span className="visually-hidden">{t('compareFeature')}</span>
             </th>
             {shown.map((build, slot) => (
-              <th key={slot} scope="col" style={{ '--accent': build.accent }}>
+              <th key={slot} scope="col">
                 <span className="compare-pick">
-                  <i aria-hidden="true" />
                   <select
                     value={build.id}
                     aria-label={t('compareSlot', { number: slot + 1 })}
@@ -132,9 +121,7 @@ function CompareTable({ builds, money, t }) {
                     ))}
                   </select>
                 </span>
-                <a href={build.href}>
-                  {build.tier} · {t('viewBuild')} →
-                </a>
+                <a href={build.href}>{t('viewBuild')}</a>
               </th>
             ))}
           </tr>
@@ -155,62 +142,25 @@ function CompareTable({ builds, money, t }) {
 }
 
 export default function BuildsPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language, money } = page;
   const builds = useMemo(() => getCuratedBuilds(language), [language]);
-  const money = (amount) => formatMoney(amount, currency, language);
-  const cheapest = Math.min(...builds.map((build) => build.total));
-
-  useEffect(() => {
-    document.title = t('buildsPageTitle');
-  }, [t]);
 
   return (
-    <main className="landing-page builds-page">
-      <SiteHeader
-        t={t}
-        preferences={preferences}
-        updatePreference={updatePreference}
-        active="builds"
-        showCurrency
-      />
-
-      <section className="builds-hero">
-        <div>
-          <p className="landing-eyebrow">
-            <span /> {t('curatedBuilds')}
-          </p>
-          <h1>{t('buildsPageHeadline')}</h1>
-          <p className="landing-lede">{t('buildsPageLede')}</p>
-        </div>
-        <dl className="builds-hero-stats">
-          <div>
-            <dt>{t('buildsStatCount')}</dt>
-            <dd>{builds.length}</dd>
-          </div>
-          <div>
-            <dt>{t('buildsStatChecked')}</dt>
-            <dd>100%</dd>
-          </div>
-          <div>
-            <dt>{t('buildsStatFrom')}</dt>
-            <dd>{money(cheapest)}</dd>
-          </div>
-        </dl>
+    <Page page={page} title={t('buildsPageTitle')} active="builds" showCurrency>
+      <section className="page-hero">
+        <h1>{t('buildsPageHeadline')}</h1>
+        <p className="lede">{t('buildsPageLede')}</p>
       </section>
 
       <section className="curated-grid" aria-label={t('curatedBuilds')}>
-        {builds.map((build, index) => (
-          <BuildCard key={build.id} build={build} index={index} money={money} t={t} />
+        {builds.map((build) => (
+          <BuildCard key={build.id} build={build} money={money} t={t} />
         ))}
       </section>
 
       <section className="builds-compare">
-        <div className="builds-section-head">
-          <p className="landing-eyebrow">
-            <span /> {t('compareEyebrow')}
-          </p>
+        <div className="section-head">
           <h2>{t('compareTitle')}</h2>
         </div>
         <CompareTable builds={builds} money={money} t={t} />
@@ -222,10 +172,10 @@ export default function BuildsPage() {
           <h2>{t('buildsCtaTitle')}</h2>
           <p>{t('buildsCtaText')}</p>
         </div>
-        <a className="landing-cta" href="/builder">
-          {t('startFromScratch')} <span aria-hidden="true">↗</span>
+        <a className="btn primary large" href="/builder">
+          {t('startFromScratch')}
         </a>
       </section>
-    </main>
+    </Page>
   );
 }

@@ -1,19 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import PartIcon from './components/PartIcon.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { useProductThumbnails } from './hooks/useProductThumbnails.js';
-import { useSavedBuilds } from './hooks/useSavedBuilds.js';
-import { createTranslator } from './i18n.js';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import PartIcon from '../components/PartIcon.jsx';
+import { fpsLabel } from '../fpsEstimates.js';
+import { useProductThumbnails } from '../hooks/useProductThumbnails.js';
+import { useSavedBuilds } from '../hooks/useSavedBuilds.js';
 import {
   deleteUserBuild,
   describeSavedBuild,
   renameUserBuild,
   restoreUserBuild,
-} from './savedBuilds.js';
-import './landing.css';
-import './builds.css';
+} from '../savedBuilds.js';
+import '../styles/builds.css';
 
 const SPEC_ROWS = [
   ['cpu', 'cpuShort'],
@@ -39,7 +37,9 @@ function BuildName({ build, t }) {
             setEditing(true);
           }}
         >
-          ✎
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 19 1-4L16.5 4.5l3 3L9 18l-4 1Z" />
+          </svg>
         </button>
       </div>
     );
@@ -105,7 +105,7 @@ function SavedCard({ build, image, money, language, t, onShare, onDelete }) {
           <span>
             <small>{t('buildFpsShort')}</small>
             <strong>
-              {build.fps ? `${build.fps.min}–${build.fps.max}` : '—'} <i>FPS</i>
+              {fpsLabel(build.fps)} <i>FPS</i>
             </strong>
           </span>
           <span>
@@ -118,7 +118,7 @@ function SavedCard({ build, image, money, language, t, onShare, onDelete }) {
         <div className="curated-foot">
           <strong>{money(build.total)}</strong>
           <a className="curated-open" href={build.builderHref}>
-            {t('openInBuilder')} <span aria-hidden="true">→</span>
+            {t('openInBuilder')}
           </a>
         </div>
         <div className="saved-actions">
@@ -135,9 +135,8 @@ function SavedCard({ build, image, money, language, t, onShare, onDelete }) {
 }
 
 export default function MyBuildsPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language, money } = page;
   const saved = useSavedBuilds();
   const builds = useMemo(() => saved.map(describeSavedBuild), [saved]);
   const cases = useMemo(
@@ -147,11 +146,6 @@ export default function MyBuildsPage() {
   const thumbnails = useProductThumbnails(cases, { size: 480 });
   const [removed, setRemoved] = useState(null);
   const [toast, setToast] = useState('');
-  const money = (amount) => formatMoney(amount, currency, language);
-
-  useEffect(() => {
-    document.title = t('myBuildsPageTitle');
-  }, [t]);
 
   useEffect(() => {
     if (!toast && !removed) return undefined;
@@ -184,21 +178,10 @@ export default function MyBuildsPage() {
   };
 
   return (
-    <main className="landing-page builds-page">
-      <SiteHeader
-        t={t}
-        preferences={preferences}
-        updatePreference={updatePreference}
-        active="my-builds"
-        showCurrency
-      />
-
-      <section className="saved-hero">
-        <p className="landing-eyebrow">
-          <span /> {t('navMyBuilds')}
-        </p>
+    <Page page={page} title={t('myBuildsPageTitle')} active="my-builds" showCurrency>
+      <section className="page-hero">
         <h1>{t('myBuildsHeadline')}</h1>
-        <p className="landing-lede">{t('myBuildsLede')}</p>
+        <p className="lede">{t('myBuildsLede')}</p>
       </section>
 
       {builds.length ? (
@@ -223,18 +206,18 @@ export default function MyBuildsPage() {
             <p>{t('myBuildsEmptyText')}</p>
           </div>
           <div className="saved-empty-actions">
-            <a className="landing-cta" href="/builder">
-              {t('startBuilding')} <span aria-hidden="true">↗</span>
+            <a className="btn primary large" href="/builder">
+              {t('startBuilding')}
             </a>
             <a className="text-link" href="/builds">
-              {t('browseBuilds')} <span aria-hidden="true">→</span>
+              {t('browseBuilds')}
             </a>
           </div>
         </section>
       )}
 
       {(toast || removed) && (
-        <div className="saved-toast" role="status">
+        <div className="toast" role="status">
           <span>{removed ? t('buildDeleted', { name: removed.entry.name }) : toast}</span>
           {removed && (
             <button
@@ -249,6 +232,6 @@ export default function MyBuildsPage() {
           )}
         </div>
       )}
-    </main>
+    </Page>
   );
 }

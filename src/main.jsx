@@ -1,53 +1,41 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import BuilderApp from './BuilderApp.jsx';
-import LandingPage from './LandingPage.jsx';
-import { useBackgroundScene } from './hooks/useBackgroundScene.js';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { store } from './store/builderStore.js';
-import './style.css';
-import './theme.css';
+import './styles/base.css';
 
-const BuildsPage = React.lazy(() => import('./BuildsPage.jsx'));
-const BuildDetailPage = React.lazy(() => import('./BuildDetailPage.jsx'));
-const MyBuildsPage = React.lazy(() => import('./MyBuildsPage.jsx'));
-const ComponentsPage = React.lazy(() => import('./ComponentsPage.jsx'));
-const PeripheralsPage = React.lazy(() => import('./PeripheralsPage.jsx'));
-const PeripheralPage = React.lazy(() => import('./PeripheralPage.jsx'));
-const GuidesPage = React.lazy(() => import('./GuidesPage.jsx'));
-const GuidePage = React.lazy(() => import('./GuidePage.jsx'));
+const ROUTES = [
+  [/^\/$/, () => import('./pages/LandingPage.jsx')],
+  [/^\/builder(\/|$)/, () => import('./pages/BuilderPage.jsx')],
+  [/^\/builds\/?$/, () => import('./pages/BuildsPage.jsx')],
+  [/^\/build\//, () => import('./pages/BuildDetailPage.jsx')],
+  [/^\/my-builds\/?$/, () => import('./pages/MyBuildsPage.jsx')],
+  [/^\/components\/?$/, () => import('./pages/ComponentsPage.jsx')],
+  [/^\/peripherals\/?$/, () => import('./pages/PeripheralsPage.jsx')],
+  [/^\/peripheral\//, () => import('./pages/PeripheralPage.jsx')],
+  [/^\/guides\/?$/, () => import('./pages/GuidesPage.jsx')],
+  [/^\/guides\//, () => import('./pages/GuidePage.jsx')],
+];
 
-function pickPage() {
-  const { pathname, hash } = window.location;
-  if (pathname.startsWith('/builder') || new URLSearchParams(hash.slice(1)).has('build')) {
-    return BuilderApp;
-  }
-  if (/^\/builds\/?$/.test(pathname)) return BuildsPage;
-  if (pathname.startsWith('/build/')) return BuildDetailPage;
-  if (/^\/my-builds\/?$/.test(pathname)) return MyBuildsPage;
-  if (/^\/components\/?$/.test(pathname)) return ComponentsPage;
-  if (/^\/peripherals\/?$/.test(pathname)) return PeripheralsPage;
-  if (pathname.startsWith('/peripheral/')) return PeripheralPage;
-  if (/^\/guides\/?$/.test(pathname)) return GuidesPage;
-  if (pathname.startsWith('/guides/')) return GuidePage;
-  return LandingPage;
+function pickPage({ pathname, hash }) {
+  // Old shared links point at the home page: /#build=BL-…
+  const shared = new URLSearchParams(hash.slice(1)).has('build');
+  const path = shared ? '/builder' : pathname;
+  const route = ROUTES.find(([pattern]) => pattern.test(path));
+  return route ? route[1] : () => import('./pages/NotFoundPage.jsx');
 }
 
-const Page = pickPage();
-
-function App() {
-  useBackgroundScene();
-  return (
-    <React.Suspense fallback={null}>
-      <Page />
-    </React.Suspense>
-  );
-}
+const Page = React.lazy(pickPage(window.location));
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <Provider store={store}>
-      <App />
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <React.Suspense fallback={null}>
+          <Page />
+        </React.Suspense>
+      </Provider>
+    </ErrorBoundary>
   </React.StrictMode>,
 );

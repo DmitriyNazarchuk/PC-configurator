@@ -1,65 +1,42 @@
-import React, { useEffect, useMemo } from 'react';
-import BuildModel, { PreviewToggle } from './components/BuildModel.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { formatMoney } from './constants.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { usePagePreview } from './hooks/usePreview.js';
-import { createTranslator } from './i18n.js';
-import { PERIPHERALS, getPeripheral } from './peripherals.js';
-import './landing.css';
-import './builds.css';
+import React from 'react';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import BuildModel, { PreviewToggle } from '../components/BuildModel.jsx';
+import { usePagePreview } from '../hooks/usePreview.js';
+import { PERIPHERALS, getPeripheral } from '../peripherals.js';
+import '../styles/builds.css';
 
 export default function PeripheralPage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language, currency } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language, money } = page;
   const id = window.location.pathname.split('/')[2] || '';
   const item = getPeripheral(id);
   const preview = usePagePreview(id);
-  const money = (amount) => formatMoney(amount, currency, language);
-
-  useEffect(() => {
-    document.title = item ? `${item.name} — BuildLab` : t('peripheralsPageTitle');
-  }, [item, t]);
-
-  const header = (
-    <SiteHeader
-      t={t}
-      preferences={preferences}
-      updatePreference={updatePreference}
-      active="peripherals"
-      showCurrency
-    />
-  );
 
   if (!item) {
     return (
-      <main className="landing-page builds-page">
-        {header}
-        <section className="builds-cta">
-          <div>
-            <h2>{t('peripheralNotFound')}</h2>
-          </div>
-          <a className="landing-cta" href="/peripherals">
-            {t('navPeripherals')} <span aria-hidden="true">→</span>
+      <Page page={page} title={t('peripheralNotFound')} active="peripherals" showCurrency>
+        <section className="message-page">
+          <h1>{t('peripheralNotFound')}</h1>
+          <a className="btn primary" href="/peripherals">
+            {t('navPeripherals')}
           </a>
         </section>
-      </main>
+      </Page>
     );
   }
 
   const others = PERIPHERALS.filter((entry) => entry.type === item.type && entry.id !== item.id);
 
   return (
-    <main className="landing-page builds-page">
-      {header}
-      <nav className="build-breadcrumb" aria-label={t('breadcrumb')}>
+    <Page page={page} title={`${item.name} — BuildLab`} active="peripherals" showCurrency>
+      <nav className="breadcrumb" aria-label={t('breadcrumb')}>
         <a href={`/peripherals?type=${item.type}`}>{t('navPeripherals')}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{item.name}</span>
       </nav>
 
-      <section className="detail-hero" style={{ '--accent': item.accent }}>
+      <section className="detail-hero">
         <BuildModel
           build={item}
           preview={preview}
@@ -75,7 +52,7 @@ export default function PeripheralPage() {
                 <div className="detail-stage-bar">
                   <span>{t('previewControls')}</span>
                   <button type="button" onClick={resetView}>
-                    ↺ {t('resetView')}
+                    {t('resetView')}
                   </button>
                 </div>
               )}
@@ -85,7 +62,6 @@ export default function PeripheralPage() {
 
         <div className="detail-summary">
           <p className="detail-tier">
-            <i aria-hidden="true" />{' '}
             {t(`peripheral${item.type[0].toUpperCase()}${item.type.slice(1)}`)}
           </p>
           <h1>{item.name}</h1>
@@ -103,12 +79,16 @@ export default function PeripheralPage() {
       </section>
 
       <section className="builds-compare">
-        <div className="builds-section-head">
+        <div className="section-head">
           <h2>{t('peripheralOthers')}</h2>
         </div>
         <ul className="parts-grid peripherals-grid">
           {others.map((other) => (
-            <li key={other.id} className="part-card peripheral-card">
+            <li
+              key={other.id}
+              className="part-card peripheral-card"
+              style={{ '--glow': other.accent }}
+            >
               <div className="peripheral-art">
                 <img src={other.poster} alt="" loading="lazy" />
               </div>
@@ -123,6 +103,6 @@ export default function PeripheralPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </Page>
   );
 }

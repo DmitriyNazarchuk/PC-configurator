@@ -1,13 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import GuideCard from './components/GuideCard.jsx';
-import HardwareNews from './components/HardwareNews.jsx';
-import SiteHeader from './components/SiteHeader.jsx';
-import { formatDate, getGuide, guideTypeLabel, loadGuideText } from './guides/index.js';
-import { usePreferences } from './hooks/usePreferences.js';
-import { createTranslator } from './i18n.js';
-import './landing.css';
-import './builds.css';
-import './guides.css';
+import React, { useEffect, useState } from 'react';
+import Page from '../components/Page.jsx';
+import { usePage } from '../hooks/usePage.js';
+import GuideCard from '../components/GuideCard.jsx';
+import HardwareNews from '../components/HardwareNews.jsx';
+import { formatDate } from '../constants.js';
+import { getGuide, guideTypeLabel, loadGuideText } from '../guides/index.js';
+import '../styles/guides.css';
 
 function Block({ block, label }) {
   if (typeof block === 'string') return <p>{block}</p>;
@@ -51,17 +49,12 @@ function Block({ block, label }) {
 }
 
 export default function GuidePage() {
-  const { preferences, updatePreference } = usePreferences();
-  const { language } = preferences;
-  const t = useMemo(() => createTranslator(language), [language]);
+  const page = usePage();
+  const { t, language } = page;
   const slug = window.location.pathname.split('/')[2] || '';
   const guide = getGuide(slug);
   const [text, setText] = useState(null);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    document.title = guide ? `${guide.title[language]} — BuildLab` : t('guidesPageTitle');
-  }, [guide, language, t]);
 
   // The previous text stays on screen while the other language loads.
   useEffect(() => {
@@ -81,37 +74,24 @@ export default function GuidePage() {
     if (loaded) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [loaded]);
 
-  const header = (
-    <SiteHeader
-      t={t}
-      preferences={preferences}
-      updatePreference={updatePreference}
-      active="guides"
-    />
-  );
-
   if (!guide) {
     return (
-      <main className="landing-page builds-page">
-        {header}
-        <section className="builds-cta">
-          <div>
-            <h2>{t('guideNotFound')}</h2>
-          </div>
-          <a className="landing-cta" href="/guides">
-            {t('navGuides')} <span aria-hidden="true">→</span>
+      <Page page={page} title={t('guideNotFound')} active="guides">
+        <section className="message-page">
+          <h1>{t('guideNotFound')}</h1>
+          <a className="btn primary" href="/guides">
+            {t('navGuides')}
           </a>
         </section>
-      </main>
+      </Page>
     );
   }
 
   const starter = guide.type === 'start';
 
   return (
-    <main className="landing-page builds-page">
-      {header}
-      <nav className="build-breadcrumb" aria-label={t('breadcrumb')}>
+    <Page page={page} title={`${guide.title[language]} — BuildLab`} active="guides">
+      <nav className="breadcrumb" aria-label={t('breadcrumb')}>
         <a href="/guides">{t('navGuides')}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{guide.title[language]}</span>
@@ -119,11 +99,9 @@ export default function GuidePage() {
 
       <section className="guide-hero">
         <div>
-          <p className="landing-eyebrow">
-            <span /> {guideTypeLabel(guide, t)}
-          </p>
+          <p className="kicker">{guideTypeLabel(guide, t)}</p>
           <h1>{guide.title[language]}</h1>
-          <p className="landing-lede">{guide.summary[language]}</p>
+          <p className="lede">{guide.summary[language]}</p>
           <small>
             {t('guideUpdated')}{' '}
             <time dateTime={guide.updated}>{formatDate(guide.updated, language)}</time>
@@ -166,7 +144,7 @@ export default function GuidePage() {
 
             <div className="guide-actions">
               <a
-                className="landing-cta"
+                className="btn primary large"
                 href={starter ? '/builds' : `/components?type=${guide.type}`}
               >
                 {starter
@@ -174,7 +152,7 @@ export default function GuidePage() {
                   : t('guideOpenCatalog', { type: guideTypeLabel(guide, t) })}{' '}
                 <span aria-hidden="true">→</span>
               </a>
-              <a className="detail-secondary" href="/builder">
+              <a className="btn large" href="/builder">
                 {t('guideOpenBuilder')}
               </a>
             </div>
@@ -187,7 +165,7 @@ export default function GuidePage() {
                     <li key={url}>
                       <a href={url} target="_blank" rel="noopener noreferrer">
                         {name}
-                        <span className="sr-only"> ({t('opensNewTab')})</span>
+                        <span className="visually-hidden"> ({t('opensNewTab')})</span>
                       </a>
                     </li>
                   ))}
@@ -212,6 +190,6 @@ export default function GuidePage() {
           ))}
         </ul>
       </section>
-    </main>
+    </Page>
   );
 }

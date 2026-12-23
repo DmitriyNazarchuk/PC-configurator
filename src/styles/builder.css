@@ -1,0 +1,1040 @@
+/* /builder: a launcher that fills the window. The 3D room is behind the whole page, and all panels
+   are frosted glass over it: header, title bar, parts, build status and the options in a row. */
+.builder-page {
+  --side: clamp(20px, 2.2vw, 40px);
+  --line: color-mix(in srgb, var(--text) 15%, transparent);
+  --glass: color-mix(in srgb, var(--bg) 36%, transparent);
+  --frost: blur(6px);
+  /* The lamps of the room shine through the top of the page, right behind text. */
+  --glass-top: color-mix(in srgb, var(--bg) 56%, transparent);
+  --frost-top: blur(7px) brightness(0.8);
+  /* Brighter than elsewhere, because the background is not even. */
+  --muted: #b6c6c2;
+  height: 100svh;
+  min-height: 620px;
+  max-width: none;
+  padding: 0;
+}
+:root[data-theme='light'] .builder-page {
+  --muted: #4b463f;
+  --glass: color-mix(in srgb, var(--bg) 46%, transparent);
+  --frost-top: blur(7px);
+  --ok: #226540;
+}
+/* The PC is behind the text now, not just the room. */
+:root .builder-page.is-close {
+  --glass: color-mix(in srgb, var(--bg) 78%, transparent);
+  --glass-top: var(--glass);
+  --frost: blur(12px);
+  --frost-top: var(--frost);
+}
+.builder-page .site-header,
+.launcher-bar,
+.launcher-parts,
+.launcher-status,
+.launcher-tray {
+  transition: background-color 300ms ease;
+}
+.builder-page .site-header {
+  height: 64px;
+  flex: none;
+  padding: 0 var(--side);
+  background: var(--glass-top);
+  backdrop-filter: var(--frost-top);
+}
+.builder-page .site-menu {
+  right: var(--side);
+}
+.builder-page > main {
+  min-height: 0;
+}
+.launcher {
+  display: grid;
+  height: 100%;
+  grid-template: auto minmax(0, 1fr) auto / clamp(300px, 24vw, 440px) minmax(0, 1fr) clamp(
+      330px,
+      25vw,
+      460px
+    );
+}
+
+/* ---------- Title, price and actions ---------- */
+.launcher-bar {
+  display: flex;
+  grid-area: 1 / 1 / 2 / -1;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
+  z-index: 1;
+  padding: 12px var(--side);
+  border-block: 1px solid var(--line);
+  background: var(--glass-top);
+  backdrop-filter: var(--frost-top);
+}
+.launcher-title {
+  min-width: 0;
+  flex: 1;
+}
+.launcher-title h1 {
+  font-size: clamp(24px, 2.2vw, 34px);
+}
+.launcher-title p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.launcher-total {
+  display: grid;
+  justify-items: end;
+}
+.launcher-total span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.launcher-total strong {
+  font-size: 26px;
+  line-height: 1.15;
+}
+.launcher-actions {
+  display: flex;
+  gap: 10px;
+}
+.launcher-actions .btn {
+  min-height: 44px;
+}
+.save-build svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.save-build svg.is-saved {
+  fill: currentColor;
+}
+
+/* ---------- 3D stage ---------- */
+/* The place for the PC. The canvas itself is as big as the window. */
+.launcher-stage {
+  min-width: 0;
+  grid-area: 2 / 1 / 3 / -1;
+}
+.launcher-stage canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  cursor: grab;
+  touch-action: none;
+}
+.launcher-stage canvas:active {
+  cursor: grabbing;
+}
+/* The part of the stage that no panel covers. */
+.stage-free {
+  position: relative;
+  height: 100%;
+  container-type: size;
+  margin: 0 clamp(330px, 25vw, 460px) 0 clamp(300px, 24vw, 440px);
+  pointer-events: none;
+}
+
+.is-status-closed .stage-free {
+  margin-right: 0;
+}
+.stage-free button {
+  pointer-events: auto;
+}
+.stage-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+/* The outline of a case stands on the stand of the 3D scene. */
+.stage-message.is-invitation {
+  bottom: 23%;
+  align-content: end;
+  padding-bottom: 0;
+  color: var(--text);
+}
+.stage-tools {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  gap: 10px;
+}
+.stage-tools .icon-button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.stage-tools .icon-button:hover,
+.stage-tools [aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.stage-tools [aria-expanded='true'] {
+  color: var(--accent);
+}
+.stage-tools .has-warning::before {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--warn);
+  content: '';
+}
+.stage-tools .icon-button::after {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  content: attr(data-label);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 140ms ease;
+  white-space: nowrap;
+}
+.stage-tools .icon-button:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.stage-foot {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+.stage-explode {
+  border-radius: 40px;
+}
+/* ---------- Loader ---------- */
+/* Appears only when building takes a while, so it does not flash on fast computers. */
+.stage-outline,
+.stage-progress {
+  animation: appear 300ms 500ms ease backwards;
+}
+/* The outline stands where the case is going to stand, and leaves at once when it comes: a fade could
+   get stuck over the case while the next part is being built. */
+.stage-outline {
+  position: absolute;
+  inset: 0 0 20%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+.outline-art {
+  position: relative;
+  height: min(62cqh, 420px);
+  aspect-ratio: 120 / 172;
+}
+.outline-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  opacity: 0.32;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+/* A window with a lit copy of the outline slides down. The copy moves the other way, so it stays
+   in place and only the light seems to move. */
+.outline-light {
+  position: absolute;
+  top: 0;
+  left: -8%;
+  width: 116%;
+  height: 40%;
+  overflow: hidden;
+  animation: outline-light 2200ms linear infinite;
+  mask-image: linear-gradient(transparent, #000 75%, transparent);
+  transform: translateY(-100%);
+}
+.outline-light > div {
+  width: 86.207%;
+  height: 250%;
+  margin: 0 auto;
+  animation: outline-still 2200ms linear infinite;
+}
+.outline-light svg {
+  opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+@keyframes outline-light {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+@keyframes outline-still {
+  from {
+    transform: translateY(40%);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+.stage-progress {
+  position: relative;
+  min-width: 250px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 40px;
+  text-align: center;
+  white-space: nowrap;
+}
+.stage-progress i {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+  transform-origin: left;
+  transition: transform 500ms ease-out;
+}
+.stage-progress span {
+  position: relative;
+}
+/* Shown until the model is touched for the first time. */
+.preview-hint {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  transform: translateX(-50%);
+  transition: opacity 400ms ease;
+  white-space: nowrap;
+}
+.preview-hint.is-hidden {
+  opacity: 0;
+}
+.explode-glyph {
+  fill: currentColor;
+}
+.explode-glyph rect {
+  transition:
+    x 300ms ease,
+    y 300ms ease;
+}
+.preview-empty-art {
+  width: 150px;
+  height: 150px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pea-shadow {
+  fill: currentColor;
+  opacity: 0.14;
+}
+.pea-face,
+.pea-line,
+.pea-glass,
+.pea-fan circle {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.pea-glint {
+  fill: currentColor;
+  opacity: 0.16;
+}
+.pea-dash {
+  stroke: var(--accent);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.4;
+}
+.pea-badge {
+  fill: var(--accent);
+}
+.pea-plus {
+  stroke: var(--on-accent);
+  stroke-width: 2.6;
+}
+.launcher-notices {
+  z-index: 2;
+  align-self: start;
+  grid-area: 2 / 2 / 3 / 3;
+  padding: 18px 76px 0 0;
+}
+
+/* ---------- Parts ---------- */
+.launcher-parts {
+  z-index: 1;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  grid-area: 2 / 1 / 3 / 2;
+  padding: 16px 0 12px;
+  border-right: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+}
+.assembly-progress {
+  display: grid;
+  flex: none;
+  gap: 7px;
+  margin: 0 28px 10px var(--side);
+  color: var(--muted);
+  font-size: 13px;
+}
+.assembly-bar {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+.assembly-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 400ms ease;
+}
+.component-list {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  grid-auto-rows: minmax(44px, 72px);
+  list-style: none;
+  scrollbar-width: thin;
+}
+.component-entry {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 0 10px 0 var(--side);
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.component-entry:hover:not(:disabled) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent), transparent);
+}
+.component-entry[aria-current] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 17%, transparent),
+    transparent
+  );
+  box-shadow: inset 3px 0 var(--accent);
+}
+.component-entry:focus-visible {
+  outline-offset: -3px;
+}
+.component-icon {
+  position: relative;
+  display: grid;
+  width: clamp(36px, 5svh, 46px);
+  height: clamp(36px, 5svh, 46px);
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+.is-selected .component-icon {
+  color: var(--text);
+}
+[aria-current] .component-icon {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent);
+}
+.component-copy {
+  display: grid;
+  min-width: 0;
+}
+.component-copy span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.component-copy strong {
+  overflow: hidden;
+  font-size: clamp(14px, 0.8vw, 16px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.component-entry:not(.is-selected, .is-warning) strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+.component-state {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.component-state.is-selected {
+  color: var(--ok);
+}
+.component-state.is-warning {
+  color: var(--warn);
+}
+
+/* ---------- Build status ---------- */
+.launcher-status {
+  z-index: 1;
+  min-height: 0;
+  overflow: auto;
+  grid-area: 2 / 3 / 3 / 4;
+  padding: 14px var(--side) 18px 24px;
+  border-left: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  scrollbar-width: thin;
+}
+.is-status-closed .launcher-status {
+  display: none;
+}
+.panel-head {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-head h2 {
+  font-size: 18px;
+}
+.panel-head .icon-button {
+  margin-right: -10px;
+  border-color: transparent;
+}
+.launcher-status .notice {
+  margin: 6px 0 0;
+}
+.power {
+  padding: 10px 0 14px;
+}
+.power > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.power span {
+  color: var(--muted);
+}
+.power meter {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 4px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  appearance: none;
+  background: var(--line);
+}
+.power meter::-webkit-meter-inner-element,
+.power meter::-webkit-meter-bar {
+  display: block;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--line);
+}
+.power meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+.power meter::-moz-meter-bar {
+  background: var(--accent);
+}
+.fps-card {
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: var(--radius);
+  /* The picture is dark in both themes, so the text on it is always light. */
+  background:
+    linear-gradient(90deg, rgb(8 19 20 / 96%), rgb(8 19 20 / 88%) 65%, rgb(8 19 20 / 60%)),
+    url('/media/cyberpunk-fps.webp') 58% 42% / cover no-repeat;
+  color: #eef3ec;
+  font-size: 13px;
+}
+.fps-card > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.fps-card h3 {
+  font-size: 14px;
+}
+.fps-card p {
+  margin: 6px 0 0;
+}
+.fps-card > div span,
+.fps-card p:not(.fps-range) {
+  color: #c3cdc6;
+}
+.fps-card .fps-range {
+  color: #f5dc57;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fps-range small {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.fps-card .fps-note,
+.summary-note {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.summary-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+/* ---------- Options for the active part ---------- */
+.launcher-tray {
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  grid-area: 3 / 1 / 4 / -1;
+  grid-template: minmax(0, 1fr) / clamp(300px, 24vw, 440px) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+}
+.tray-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  padding: 14px 24px 14px var(--side);
+}
+.tray-intro h2 {
+  font-size: clamp(22px, 1.9vw, 30px);
+}
+.tray-intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tray-intro .text-link {
+  font-size: 13px;
+}
+.tray-next {
+  margin-top: auto;
+}
+.tray-options {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+.tray-options .notice {
+  margin: 12px 18px 0;
+}
+.option-row {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+  margin: 0;
+  padding: 14px var(--side) 14px 18px;
+  overflow-x: auto;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.option-row > li {
+  display: flex;
+  min-width: 190px;
+  max-width: 300px;
+  flex: 1 1 0;
+}
+.option {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  padding: 8px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 38%, transparent);
+  text-align: left;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.option:hover {
+  border-color: var(--muted);
+  transform: translateY(-3px);
+}
+.option.is-selected {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 8px 30px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.option-art {
+  display: grid;
+  height: clamp(64px, 8.6svh, 104px);
+  place-items: center;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.option-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.option.is-incompatible .option-art {
+  opacity: 0.45;
+}
+.option strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.option-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 3px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+}
+.option-note.is-warning {
+  color: var(--warn);
+}
+.option-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+.option-price b {
+  font-size: 17px;
+}
+.option-price .num {
+  font-size: 13px;
+}
+.option-price b.num {
+  font-size: 17px;
+}
+.option-price .is-higher {
+  color: var(--muted);
+}
+.option-price .is-lower {
+  color: var(--ok);
+}
+.tray-arrow {
+  position: absolute;
+  top: 50%;
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+  transform: translateY(-50%);
+}
+.tray-arrow[hidden] {
+  display: none;
+}
+.tray-arrow.is-start {
+  left: 8px;
+}
+.tray-arrow.is-end {
+  right: 8px;
+}
+
+/* The hint talks about a mouse. */
+@media (pointer: coarse) {
+  .preview-hint {
+    display: none;
+  }
+}
+
+/* One height for all categories, or the stage would jump when another one opens. */
+@media (min-width: 861px) {
+  .launcher-tray {
+    height: 264px;
+  }
+}
+
+/* Laptops with little height: the stage matters more than big pictures. */
+@media (max-height: 820px) and (min-width: 861px) {
+  .builder-page .site-header {
+    height: 56px;
+  }
+  .launcher-bar {
+    padding-block: 8px;
+  }
+  .launcher-parts {
+    padding-block: 10px 6px;
+  }
+  .option {
+    display: grid;
+    grid-template: auto 1fr auto / 60px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 10px 12px;
+  }
+  .option-row > li {
+    min-width: 236px;
+  }
+  .option-row {
+    padding-block: 12px;
+  }
+  .option-art {
+    height: 60px;
+    align-self: center;
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+  .option-note {
+    align-self: start;
+  }
+  .launcher-tray {
+    height: 184px;
+  }
+  .tray-intro {
+    gap: 4px;
+    padding-block: 12px;
+  }
+  .tray-intro h2 {
+    font-size: 20px;
+  }
+  .tray-intro p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 12px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .launcher-status {
+    padding-block: 6px 12px;
+  }
+  .launcher-status .notice {
+    margin-top: 0;
+    padding-block: 8px;
+  }
+  .power {
+    padding-block: 4px 8px;
+  }
+  .power > div {
+    padding-block: 5px;
+  }
+  .fps-card {
+    padding-block: 10px;
+  }
+  .fps-card .fps-range {
+    font-size: 28px;
+  }
+}
+@media (max-height: 720px) and (min-width: 861px) {
+  .assembly-progress {
+    display: none;
+  }
+}
+
+/* The status opens over the stage, so it starts closed here. */
+@media (max-width: 1180px) and (min-width: 861px) {
+  .launcher,
+  .launcher-tray {
+    grid-template-columns: 272px minmax(0, 1fr);
+  }
+  .launcher-status {
+    width: 330px;
+    grid-column: 2 / 3;
+    justify-self: end;
+  }
+  .stage-free {
+    margin: 0 330px 0 272px;
+  }
+  .launcher-title p {
+    display: none;
+  }
+}
+
+/* Tablets in portrait and phones: everything in one column, and the page scrolls. */
+@media (max-width: 860px) {
+  .builder-page {
+    height: auto;
+    min-height: 100svh;
+  }
+  /* These scroll over the PC. */
+  .launcher-parts,
+  .launcher-tray,
+  .launcher-status {
+    --glass: color-mix(in srgb, var(--bg) 78%, transparent);
+    --frost: blur(12px);
+  }
+  .launcher {
+    height: auto;
+    grid-template: none / minmax(0, 1fr);
+  }
+  .launcher > * {
+    grid-area: auto;
+  }
+  .launcher-bar {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) auto;
+    gap: 12px 16px;
+  }
+  .launcher-total {
+    text-align: right;
+  }
+  .launcher-title p {
+    display: none;
+  }
+  .launcher-actions {
+    grid-column: 1 / -1;
+  }
+  .launcher-actions .btn {
+    flex: 1;
+    padding: 0 10px;
+  }
+  .launcher-stage {
+    height: clamp(320px, 52svh, 560px);
+  }
+  /* A finger moves the page up and down and turns the model sideways. */
+  .launcher-stage canvas {
+    touch-action: pan-y !important;
+  }
+  .stage-free,
+  .is-status-closed .stage-free {
+    margin: 0;
+  }
+  .stage-tools .status-toggle,
+  .launcher-status .panel-head .icon-button {
+    display: none;
+  }
+  .launcher-notices {
+    padding: 14px var(--side) 0;
+  }
+  .launcher-parts {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+  .assembly-progress {
+    margin-right: var(--side);
+  }
+  .component-list {
+    grid-auto-flow: column;
+    grid-auto-columns: 92px;
+    grid-auto-rows: auto;
+    padding: 0 calc(var(--side) - 8px);
+    scrollbar-width: none;
+  }
+  .component-entry {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 4px;
+    border-radius: var(--radius-small);
+    text-align: center;
+  }
+  .component-entry[aria-current] {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    box-shadow: none;
+  }
+  .component-copy strong {
+    display: none;
+  }
+  .component-entry.is-selected .component-copy span,
+  .component-entry[aria-current] .component-copy span {
+    color: var(--text);
+  }
+  .launcher-tray {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .tray-intro {
+    padding: 18px var(--side) 0;
+  }
+  .tray-next {
+    margin-top: 4px;
+  }
+  .tray-options {
+    border-left: 0;
+  }
+  .option-row {
+    padding-inline: var(--side);
+    scroll-padding-inline: var(--side);
+    scroll-snap-type: x proximity;
+  }
+  .option-row > li {
+    min-width: 200px;
+    scroll-snap-align: start;
+  }
+  .tray-arrow {
+    display: none;
+  }
+  .launcher-status,
+  .is-status-closed .launcher-status {
+    display: block;
+    padding: 16px var(--side) 32px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (max-width: 420px) {
+  .launcher-title h1 {
+    font-size: 21px;
+  }
+  .launcher-actions .btn {
+    font-size: 13px;
+  }
+}

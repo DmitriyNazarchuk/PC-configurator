@@ -62,7 +62,7 @@ function createRenderer(canvas) {
 // Transparent video for Safari and iOS, which ignore the alpha channel of WebM: a plain
 // H.264 file is composited on a canvas. The still image shows until the first frame and
 // stays if playback is blocked (for example in Low Power Mode).
-export default function AlphaVideo({ src, poster, className }) {
+export default function AlphaVideo({ src, poster }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -112,8 +112,8 @@ export default function AlphaVideo({ src, poster, className }) {
 
   return (
     <>
-      {!playing && <img className={className} src={poster} alt="" />}
-      <canvas ref={canvasRef} className={`${className} alpha-video-canvas`} aria-hidden="true" />
+      {!playing && <img src={poster} alt="" />}
+      <canvas ref={canvasRef} aria-hidden="true" />
       <video
         ref={videoRef}
         className="alpha-video-source"

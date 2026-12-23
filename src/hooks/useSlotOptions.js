@@ -1,24 +1,20 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { loadComponentOptions } from '../store/builderStore.js';
-import { COMPONENT_SEARCH_DEBOUNCE_MS } from '../constants.js';
 
-export function useSlotOptions({ category, selected, query }) {
+/** Asks which parts of the active category fit the rest of the build. */
+export function useSlotOptions({ category, selected, loading }) {
   const dispatch = useDispatch();
+  // Choosing a part of this very category changes nothing for the others in the row.
+  const others = Object.entries(selected)
+    .filter(([slot, id]) => slot !== category && id)
+    .map(([, id]) => id)
+    .join(',');
 
   useEffect(() => {
-    if (!category) return undefined;
-    const selectedIds = Object.entries(selected)
-      .filter(([slot, id]) => slot !== category && id)
-      .map(([, id]) => id);
-    let request;
-    const timer = window.setTimeout(() => {
-      request = dispatch(loadComponentOptions({ category, ids: selectedIds, query }));
-    }, COMPONENT_SEARCH_DEBOUNCE_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-      request?.abort();
-    };
-  }, [category, dispatch, query, selected]);
+    if (loading) return undefined;
+    const ids = others ? others.split(',') : [];
+    const request = dispatch(loadComponentOptions({ category, ids }));
+    return () => request.abort();
+  }, [category, dispatch, loading, others]);
 }

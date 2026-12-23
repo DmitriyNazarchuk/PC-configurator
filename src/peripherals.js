@@ -91,7 +91,7 @@ export const PERIPHERALS = [
     en: '34″ IPS · 3440×1440 · 144 Hz',
     sl: '34″ IPS · 3440×1440 · 144 Hz',
   }),
-  item('monitor-curved', 'monitor', 'Curved Display', 279, '#d0ef78', monitor, {
+  item('monitor-curved', 'monitor', 'Curved Display', 279, '#f2cf66', monitor, {
     en: '34″ curved VA · 3440×1440 · 165 Hz',
     sl: '34″ ukrivljen VA · 3440×1440 · 165 Hz',
   }),

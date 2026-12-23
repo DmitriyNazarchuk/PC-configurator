@@ -14,9 +14,7 @@
       "wattage": 55,
       "socket": "AM5",
       "formFactor": "ATX",
-      "memoryType": "DDR5",
-      "badge": "EDITOR’S PICK",
-      "icon": "▤"
+      "memoryType": "DDR5"
     },
     {
       "id": "board-asus-tuf-b650m-plus",
@@ -28,8 +26,7 @@
       "wattage": 50,
       "socket": "AM5",
       "formFactor": "mATX",
-      "memoryType": "DDR5",
-      "icon": "▤"
+      "memoryType": "DDR5"
     },
     {
       "id": "board-msi-z790-tomahawk",
@@ -41,8 +38,7 @@
       "wattage": 65,
       "socket": "LGA1700",
       "formFactor": "ATX",
-      "memoryType": "DDR5",
-      "icon": "▤"
+      "memoryType": "DDR5"
     },
     {
       "id": "board-asus-tuf-z790-plus",
@@ -54,8 +50,7 @@
       "wattage": 60,
       "socket": "LGA1700",
       "formFactor": "ATX",
-      "memoryType": "DDR5",
-      "icon": "▤"
+      "memoryType": "DDR5"
     },
     {
       "id": "board-asus-tuf-z890-plus",
@@ -67,8 +62,7 @@
       "wattage": 65,
       "socket": "LGA1851",
       "formFactor": "ATX",
-      "memoryType": "DDR5",
-      "icon": "▤"
+      "memoryType": "DDR5"
     }
   ]
 }

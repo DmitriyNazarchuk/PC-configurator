@@ -19,11 +19,10 @@ export function fetchCatalog(signal) {
   return requestJson('/api/components', { signal });
 }
 
-export function fetchComponentOptions({ category, ids, query, signal }) {
+export function fetchComponentOptions({ category, ids, signal }) {
   const params = new URLSearchParams({
     category,
     ids: ids.join(','),
-    q: query,
   });
   const timeoutSignal = AbortSignal.timeout(5000);
   const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
