@@ -44,6 +44,7 @@
 }
 .builder-page .site-menu {
   right: var(--side);
+  max-width: calc(100% - 2 * var(--side));
 }
 .builder-page > main {
   min-height: 0;
@@ -950,10 +951,6 @@
   .launcher-stage {
     height: clamp(320px, 52svh, 560px);
   }
-  /* A finger moves the page up and down and turns the model sideways. */
-  .launcher-stage canvas {
-    touch-action: pan-y !important;
-  }
   .stage-free,
   .is-status-closed .stage-free {
     margin: 0;
@@ -1036,5 +1033,12 @@
   }
   .launcher-actions .btn {
     font-size: 13px;
+  }
+}
+/* A finger on the stage only moves the camera, and the page scrolls by the panels around it. On a phone
+   held sideways the stage leaves too little of them, so up and down still scrolls there. */
+@media (max-width: 960px) and (max-height: 520px) {
+  .launcher-stage canvas {
+    touch-action: pan-y !important;
   }
 }

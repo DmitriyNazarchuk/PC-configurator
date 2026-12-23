@@ -5,6 +5,7 @@
 // -z = motherboard tray. Units are metres (1 mm = 0.001).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { device } from './models/device.js';
 import { caseStyle, gpuSlotIndex } from './models/case-specs.js';
 import { findRotors, turnRotor } from './models/fans.js';
 import { createHall } from './models/hall.js';
@@ -86,6 +87,8 @@ export function mountAssemblyPreview(
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
+  // One swipe of a finger would otherwise end right above the PC.
+  if (device.coarse) controls.minPolarAngle = Math.PI * 0.28;
   controls.target.set(0, 0, 0);
   controls.update();
 
