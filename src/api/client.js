@@ -1,9 +1,19 @@
+const OPTIONS_TIMEOUT_MS = 5000;
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
   }
+}
+
+/**
+ * What a visitor may read about an error. Only messages of our own API are meant for them, not the
+ * browser's "Failed to fetch".
+ */
+export function errorText(error, fallback) {
+  return (error?.name === 'ApiError' && error.message) || fallback;
 }
 
 export async function requestJson(url, options = {}) {
@@ -19,20 +29,30 @@ export function fetchCatalog(signal) {
   return requestJson('/api/components', { signal });
 }
 
-export function fetchComponentOptions({ category, ids, signal }) {
+// By hand, because AbortSignal.any() is missing in Safari before 17.4, so on every iPhone X.
+export async function fetchComponentOptions({ category, ids, signal }) {
   const params = new URLSearchParams({
     category,
     ids: ids.join(','),
   });
-  const timeoutSignal = AbortSignal.timeout(5000);
-  const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
-  return requestJson(`/api/components?${params}`, { signal: requestSignal }).catch((error) => {
-    if (signal?.aborted) throw error;
-    if (timeoutSignal.aborted) {
-      throw new ApiError('Could not load component options.', 408);
-    }
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  let late = false;
+  const timer = setTimeout(() => {
+    late = true;
+    cancel();
+  }, OPTIONS_TIMEOUT_MS);
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel);
+  try {
+    return await requestJson(`/api/components?${params}`, { signal: controller.signal });
+  } catch (error) {
+    if (late && !signal?.aborted) throw new ApiError('Could not load component options.', 408);
     throw error;
-  });
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
 }
 
 export function requestBuildCheck(productIds, signal) {

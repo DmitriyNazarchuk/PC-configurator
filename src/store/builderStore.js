@@ -1,5 +1,7 @@
 import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
+  ApiError,
+  errorText,
   fetchBuild,
   fetchCatalog,
   requestBuildCheck,
@@ -54,7 +56,19 @@ function validateSelection(selection, items) {
   );
 }
 
-export const loadCatalog = createAsyncThunk('builder/loadCatalog', async (_, { signal }) => {
+// The visitor gets a short message, so the real reason of an unexpected error goes to the console.
+function createRequest(name, work) {
+  return createAsyncThunk(`builder/${name}`, async (value, { signal }) => {
+    try {
+      return await work(value, signal);
+    } catch (error) {
+      if (!signal.aborted && !(error instanceof ApiError)) console.error(`${name} failed:`, error);
+      throw error;
+    }
+  });
+}
+
+export const loadCatalog = createRequest('loadCatalog', async (_, signal) => {
   const catalog = await fetchCatalog(signal);
   const sharedBuildId = getSharedBuildId();
 
@@ -82,19 +96,13 @@ export const loadCatalog = createAsyncThunk('builder/loadCatalog', async (_, { s
   };
 });
 
-export const loadComponentOptions = createAsyncThunk(
-  'builder/loadComponentOptions',
-  async (request, { signal }) => fetchComponentOptions({ ...request, signal }),
+export const loadComponentOptions = createRequest('loadComponentOptions', (request, signal) =>
+  fetchComponentOptions({ ...request, signal }),
 );
 
-export const checkBuild = createAsyncThunk('builder/checkBuild', async (productIds, { signal }) =>
-  requestBuildCheck(productIds, signal),
-);
+export const checkBuild = createRequest('checkBuild', requestBuildCheck);
 
-export const createSharedBuild = createAsyncThunk(
-  'builder/createSharedBuild',
-  async (componentIds, { signal }) => saveBuild(componentIds, signal),
-);
+export const createSharedBuild = createRequest('createSharedBuild', saveBuild);
 
 const emptySelection = Object.fromEntries(COMPONENT_CATEGORIES.map((category) => [category, null]));
 
@@ -155,7 +163,7 @@ const builderSlice = createSlice({
       })
       .addCase(loadCatalog.rejected, (state, action) => {
         if (action.meta.aborted) return;
-        state.error = action.error.message || 'Could not load the catalog.';
+        state.error = errorText(action.error, 'Could not load the catalog.');
         state.loading = false;
       })
       .addCase(loadComponentOptions.fulfilled, (state, action) => {
@@ -165,7 +173,7 @@ const builderSlice = createSlice({
       .addCase(loadComponentOptions.rejected, (state, action) => {
         if (action.meta.aborted) return;
         state.slotOptions = null;
-        state.slotError = action.error.message || 'Could not load component options.';
+        state.slotError = errorText(action.error, 'Could not load component options.');
       })
       .addCase(checkBuild.fulfilled, (state, action) => {
         state.check = action.payload;
@@ -173,7 +181,7 @@ const builderSlice = createSlice({
       })
       .addCase(checkBuild.rejected, (state, action) => {
         if (action.meta.aborted) return;
-        state.checkError = action.error.message || 'Compatibility check failed.';
+        state.checkError = errorText(action.error, 'Compatibility check failed.');
       });
   },
 });

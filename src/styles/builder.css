@@ -681,7 +681,10 @@
 }
 .tray-options {
   position: relative;
+  display: flex;
   min-width: 0;
+  min-height: 0;
+  flex-direction: column;
   border-left: 1px solid var(--line);
 }
 .tray-options .notice {
@@ -690,8 +693,8 @@
 .option-row {
   position: relative;
   display: flex;
-  height: 100%;
   min-height: 0;
+  flex: 1 1 auto;
   gap: 12px;
   margin: 0;
   padding: 14px var(--side) 14px 18px;
@@ -813,6 +816,10 @@
 @media (min-width: 861px) {
   .launcher-tray {
     height: 264px;
+  }
+  /* An error above the cards must not squeeze them. */
+  .launcher-tray:has(.tray-options .notice) {
+    height: auto;
   }
 }
 

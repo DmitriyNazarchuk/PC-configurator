@@ -6,6 +6,7 @@ import ComponentList from '../components/builder/ComponentList.jsx';
 import OptionTray from '../components/builder/OptionTray.jsx';
 import PreviewStage from '../components/builder/PreviewStage.jsx';
 import Page from '../components/Page.jsx';
+import { errorText } from '../api/client.js';
 import { builderActions, createSharedBuild, loadCatalog } from '../store/builderStore.js';
 import { useBuildCheck } from '../hooks/useBuildCheck.js';
 import { useAssemblyPreview } from '../hooks/useAssemblyPreview.js';
@@ -145,7 +146,7 @@ export default function BuilderPage() {
       await navigator.clipboard.writeText(shareUrl.href);
       showToast(t('shareCopied'));
     } catch (error) {
-      showToast(translateMessage(error.message || t('shareFailed'), language));
+      showToast(translateMessage(errorText(error, t('shareFailed')), language));
     } finally {
       setSharing(false);
     }
